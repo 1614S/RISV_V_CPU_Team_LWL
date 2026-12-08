@@ -1,16 +1,16 @@
 module imem (
-    input  wire [31:0] addr,     // À´×Ô pc µÄµØÖ·
-    output wire [31:0] instr     // ÍÂ³öÀ´µÄÖ¸Áî
+    input  wire [31:0] addr,     // æ¥è‡ª pc çš„åœ°å€
+    output wire [31:0] instr     // åå‡ºæ¥çš„æŒ‡ä»¤
 );
-    // ¶¨ÒåÒ»¸ö 256 Éî¶ÈµÄ´æ´¢Æ÷
+    // å®šä¹‰ä¸€ä¸ª 256 æ·±åº¦çš„å­˜å‚¨å™¨
     reg [31:0] mem [0:255]; 
 
-    // ³õÊ¼»¯¼ÓÔØ»úÆ÷ÂëÎÄ¼ş
+    // åˆå§‹åŒ–åŠ è½½æœºå™¨ç æ–‡ä»¶
     initial begin
-        // ¼ÙÉèÄãµÄ test.mem ·ÅÔÚÁË¹¤³Ì¸ùÄ¿Â¼ÏÂµÄ program ÎÄ¼ş¼ĞÀï
-        $readmemh("D:/vivado project/project_1/program/test.mem", mem); 
+        // å‡è®¾ä½ çš„ test.mem æ”¾åœ¨äº†å·¥ç¨‹æ ¹ç›®å½•ä¸‹çš„ program æ–‡ä»¶å¤¹é‡Œ
+        $readmemh("../program/test.mem", mem); 
     end
 
-    // ×éºÏÂß¼­¶ÁÖ¸Áî£¬addr[9:2] Ïàµ±ÓÚ³ıÒÔ4
+    // ç»„åˆé€»è¾‘è¯»æŒ‡ä»¤ï¼Œaddr[9:2] ç›¸å½“äºé™¤ä»¥4
     assign instr = mem[addr[9:2]]; 
 endmodule
