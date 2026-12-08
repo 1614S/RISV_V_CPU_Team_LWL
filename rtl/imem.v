@@ -1,16 +1,25 @@
-module imem (
-    input  wire [31:0] addr,     // 来自 pc 的地址
-    output wire [31:0] instr     // 吐出来的指令
-);
-    // 定义一个 256 深度的存储器
-    reg [31:0] mem [0:255]; 
+`timescale 1ns / 1ps
 
-    // 初始化加载机器码文件
+// 注意这里的 parameter，我们把它改成你的真实路径
+module imem #(
+    parameter INIT_FILE = "test.mem" 
+)(
+    input  wire [31:0] addr,
+    output wire [31:0] instr
+);
+    reg [31:0] mem [0:255];
+    integer i;
+
     initial begin
-        // 假设你的 test.mem 放在了工程根目录下的 program 文件夹里
-        $readmemh("../program/test.mem", mem); 
+        // 1. 先清零，消灭所有红叉
+        for (i = 0; i < 256; i = i + 1) 
+            mem[i] = 32'b0; 
+            
+        // 2. 再读取你的机器码
+        $readmemh(INIT_FILE, mem);
     end
 
-    // 组合逻辑读指令，addr[9:2] 相当于除以4
-    assign instr = mem[addr[9:2]]; 
+    // 3. 地址保护：最大地址是 0x3FF (1023)，超过就输出 0
+    assign instr = (addr < 32'h0000_0400) ? mem[addr[9:2]] : 32'b0;
+    
 endmodule
