@@ -1,32 +1,33 @@
-//-----------------------------------------------------------------------------
-// rtl/regfile.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
-// Owner: B
-// TODO(B): implement 32 x 32-bit registers, two reads, one write, x0 hardwired
-//          to zero, and the active-high synchronous reset.
-//-----------------------------------------------------------------------------
-`default_nettype none
+`timescale 1ns / 1ps
 
+// 32 x 32-bit register file for a single-cycle RISC-V CPU.
+// Two asynchronous read ports, one rising-edge write port.
+// rst: active-high asynchronous reset. Reset has priority over writes.
 module regfile (
     input  wire        clk,
     input  wire        rst,
-    input  wire [4:0]  rs1_addr,
-    input  wire [4:0]  rs2_addr,
-    output wire [31:0] rs1_data,
-    output wire [31:0] rs2_data,
     input  wire        we,
-    input  wire [4:0]  rd_addr,
-    input  wire [31:0] rd_data
+    input  wire [4:0]  raddr1,
+    input  wire [4:0]  raddr2,
+    input  wire [4:0]  waddr,
+    input  wire [31:0] wdata,
+    output wire [31:0] rdata1,
+    output wire [31:0] rdata2
 );
 
-    // Fixed array name: tb_cpu observes dut.u_regfile.regs[i].
-    // TODO(B): reset/write/read logic goes here.
     reg [31:0] regs [0:31];
+    integer i;
 
-    // Safe placeholder outputs.
-    assign rs1_data = 32'b0;
-    assign rs2_data = 32'b0;
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            for (i = 0; i < 32; i = i + 1)
+                regs[i] <= 32'b0;
+        end else if (we && (waddr != 5'd0)) begin
+            regs[waddr] <= wdata;
+        end
+    end
+
+    assign rdata1 = (raddr1 == 5'd0) ? 32'b0 : regs[raddr1];
+    assign rdata2 = (raddr2 == 5'd0) ? 32'b0 : regs[raddr2];
 
 endmodule
-
-`default_nettype wire
