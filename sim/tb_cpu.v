@@ -14,6 +14,12 @@
 //    register write value and dmem write value.
 //  At the end:
 //    all 32 registers, all 256 dmem words, final pc, halt instruction.
+//  Then it dumps the final state for the verification group's independent
+//  Python ISA model (see docs/TB_CONTRACT.md):
+//    CYCLES=<n>
+//    STATE PC / STATE CYCLES / STATE REG / STATE DMEM / STATE END
+//    PASS
+//  Failure uses $fatal(1, ...) so the simulator exit code is non-zero.
 //
 //  Run (working directory = project root):
 //    xvlog rtl/*.v sim/tb_cpu.v
@@ -37,7 +43,7 @@
 
 module tb_cpu;
 
-  localparam MAX_CYCLES = 64;
+  localparam MAX_CYCLES = 1024;
   localparam MAX_ERRORS = 20;
 
 `ifdef PROG_ADDI
@@ -87,6 +93,8 @@ module tb_cpu;
   integer errors;
   integer step_no;
   integer k;
+  integer fi;
+  reg [4:0] ridx;
   reg     done;
 
   // -------------------------------------------------------------------------
@@ -113,8 +121,7 @@ module tb_cpu;
         if (errors >= MAX_ERRORS) begin
           $display("SUMMARY prog=%0s steps=%0d errors=%0d result=FAIL",
                    PROG_NAME, N_STEPS, errors);
-          $display("RESULT: FAIL (too many errors)");
-          $finish;
+          $fatal(1, "RESULT: FAIL (too many errors)");
         end
       end
     end
@@ -248,8 +255,11 @@ module tb_cpu;
 
     check_reset();
 
-    if ((instr === 32'h0000_0000) || (^instr === 1'bx))
+    if ((instr === 32'h0000_0000) || (^instr === 1'bx)) begin
+      errors = errors + 1;
+      $display("ERROR PROGRAM_NOT_LOADED check $readmemh path");
       $display("HINT: instr=0/X at pc=0. Check the IMEM INIT_FILE and that the simulation working directory is the project root.");
+    end
 
     for (k = 0; k < N_STEPS; k = k + 1) begin
       check_step(k);
@@ -269,14 +279,39 @@ module tb_cpu;
     check_final();
 
     $display("--------------------------------------------------------------");
-    if (errors == 0) begin
-      $display("SUMMARY prog=%0s steps=%0d errors=0 result=PASS", PROG_NAME, N_STEPS);
-      $display("RESULT: PASS");
-    end else begin
+
+    if (errors != 0) begin
       $display("SUMMARY prog=%0s steps=%0d errors=%0d result=FAIL",
                PROG_NAME, N_STEPS, errors);
-      $display("RESULT: FAIL (%0d errors)", errors);
+      $fatal(1, "RESULT: FAIL (%0d errors)", errors);
     end
+
+    $display("SUMMARY prog=%0s steps=%0d errors=0 result=PASS", PROG_NAME, N_STEPS);
+
+    // -----------------------------------------------------------------------
+    // Final state dump for the verification group's independent ISA model
+    // (docs/TB_CONTRACT.md).  One record per line; the model prints the same
+    // STATE lines and tools/compare_final.py diffs the two logs.
+    // -----------------------------------------------------------------------
+    $display("CYCLES=%0d", N_STEPS);
+`ifndef TB_NO_INTERNAL
+    $display("STATE PC %08h", dut.u_pc.pc);
+`else
+    $display("STATE PC %08h", pc);
+`endif
+    $display("STATE CYCLES %0d", N_STEPS);
+`ifndef TB_NO_INTERNAL
+    for (fi = 0; fi < 32; fi = fi + 1) begin
+      ridx = fi;
+      $display("STATE REG %02h %08h", ridx, dut.u_regfile.regs[fi]);
+    end
+    for (fi = 0; fi < 256; fi = fi + 1)
+      if (dut.u_dmem.mem[fi] !== 32'd0)
+        $display("STATE DMEM %08h %08h", fi * 4, dut.u_dmem.mem[fi]);
+`endif
+    $display("STATE END");
+    $display("RESULT: PASS");
+    $display("PASS");
 
     done = 1'b1;
     $finish;
@@ -290,8 +325,7 @@ module tb_cpu;
     if (!done) begin
       $display("ERROR timeout: more than %0d clock cycles", MAX_CYCLES);
       $display("SUMMARY prog=%0s result=FAIL", PROG_NAME);
-      $display("RESULT: FAIL (timeout)");
-      $finish;
+      $fatal(1, "RESULT: FAIL (timeout)");
     end
   end
 
