@@ -1,0 +1,25 @@
+# Vivado
+*.log
+*.jou
+*.str
+*.xpr
+*.hw
+*.runs/
+*.srcs/
+*.sim/
+*.cache/
+.Xil/
+.xilinx/
+
+# 仿真产物
+*.vcd
+*.wdb
+*.wlf
+work/
+sim_*/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+.vscode/
