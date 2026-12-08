@@ -1,25 +1,16 @@
-//-----------------------------------------------------------------------------
-// rtl/imem.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
-// Owner: 1
-// TODO(1): implement the asynchronous instruction read and $readmemh loading.
-//-----------------------------------------------------------------------------
-`default_nettype none
-
-module imem #(
-    parameter INIT_FILE = "program/test_program.hex"
-) (
-    input  wire [31:0] addr,
-    output wire [31:0] instr
+module imem (
+    input  wire [31:0] addr,     // 来自 pc 的地址
+    output wire [31:0] instr     // 吐出来的指令
 );
+    // 定义一个 256 深度的存储器
+    reg [31:0] mem [0:255]; 
 
-    // Fixed array name for unit-test observation.
-    // TODO(1): initialise/load the memory and implement the asynchronous read.
-    reg [31:0] mem [0:255];
+    // 初始化加载机器码文件
+    initial begin
+        // 假设你的 test.mem 放在了工程根目录下的 program 文件夹里
+        $readmemh("D:/vivado project/project_1/program/test.mem", mem); 
+    end
 
-    // Safe placeholder output.
-    assign instr = 32'b0;
-
+    // 组合逻辑读指令，addr[9:2] 相当于除以4
+    assign instr = mem[addr[9:2]]; 
 endmodule
-
-`default_nettype wire

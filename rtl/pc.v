@@ -1,27 +1,16 @@
-//-----------------------------------------------------------------------------
-// rtl/pc.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
-// Owner: 1
-// TODO(1): keep the active-high synchronous reset; verify PC update timing.
-//-----------------------------------------------------------------------------
-`default_nettype none
+`timescale 1ns / 1ps
 
 module pc (
     input  wire        clk,
     input  wire        rst,
-    input  wire [31:0] pc_next,
+    input  wire [31:0] next_pc,
     output reg  [31:0] pc
 );
-
-    // Minimal register behavior; the real next-PC logic belongs to next_pc.v.
-    always @(posedge clk) begin
+    always @(posedge clk or posedge rst) begin
         if (rst) begin
-            pc <= 32'h0000_0000;
+            pc <= 32'h00000000; 
         end else begin
-            pc <= pc_next;
+            pc <= next_pc;      
         end
     end
-
 endmodule
-
-`default_nettype wire
