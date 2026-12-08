@@ -1,8 +1,7 @@
 //-----------------------------------------------------------------------------
 // rtl/wbmux.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
+// RISC-V single-cycle CPU - register writeback selector (interface v1.0)
 // Owner: E
-// TODO(E): implement the ALU/MEM/PC+4 writeback selector.
 //-----------------------------------------------------------------------------
 `default_nettype none
 
@@ -14,10 +13,13 @@ module wbmux (
     output reg  [31:0] wb_data
 );
 
-    // Safe placeholder: keeps the top level compilable and X-free.
-    // TODO(E): replace with the real wb_sel case statement.
     always @(*) begin
-        wb_data = 32'b0;
+        case (wb_sel)
+            2'b00:   wb_data = alu_result;
+            2'b01:   wb_data = mem_rdata;
+            2'b10:   wb_data = pc_plus4;
+            default: wb_data = 32'b0;
+        endcase
     end
 
 endmodule

@@ -1,8 +1,7 @@
 //-----------------------------------------------------------------------------
 // rtl/opmux.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
+// RISC-V single-cycle CPU - ALU operand selectors (interface v1.0)
 // Owner: E
-// TODO(E): implement the ALU A/B operand selectors.
 //-----------------------------------------------------------------------------
 `default_nettype none
 
@@ -17,11 +16,8 @@ module opmux (
     output wire [31:0] alu_b
 );
 
-    // Safe placeholder outputs.
-    // TODO(E): alu_a = alu_a_sel ? pc : rs1_data;
-    //          alu_b = alu_b_sel ? imm : rs2_data;
-    assign alu_a = 32'b0;
-    assign alu_b = 32'b0;
+    assign alu_a = alu_a_sel ? pc  : rs1_data;
+    assign alu_b = alu_b_sel ? imm : rs2_data;
 
 endmodule
 
