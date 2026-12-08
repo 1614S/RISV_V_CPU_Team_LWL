@@ -2,7 +2,7 @@
 
 // 注意这里的 parameter，我们把它改成你的真实路径
 module imem #(
-    parameter INIT_FILE = "test.mem" 
+    parameter INIT_FILE = "program/test_program.hex" 
 )(
     input  wire [31:0] addr,
     output wire [31:0] instr
