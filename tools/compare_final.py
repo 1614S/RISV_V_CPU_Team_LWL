@@ -4,9 +4,9 @@
 
 Both logs use the format agreed in docs/TB_CONTRACT.md:
 
-    CYCLES=31
+    CYCLES=30
     STATE PC 00000084
-    STATE CYCLES 31
+    STATE CYCLES 30
     STATE REG 00 00000000
     STATE REG 01 0000006C
     ...
@@ -20,7 +20,9 @@ Usage:
     python tools/compare_final.py sim/logs/full.log model_final.log
 
 The model only has to print the same STATE PC / STATE REG / STATE DMEM /
-STATE CYCLES / STATE END lines.  Exit code 0 = identical, 1 = mismatch.
+STATE CYCLES / STATE END lines.  Logs may be UTF-8 or UTF-16 (with or without
+BOM): PowerShell `xsim ... *> log` writes UTF-16LE, so the reader auto-detects.
+Exit code 0 = identical, 1 = mismatch.
 
 This is the "second layer" checker: TB does the per-cycle checks and prints
 the state; the Python ISA model independently recomputes it; this script diffs
@@ -39,11 +41,49 @@ REG_RE = re.compile(r"^STATE REG ([0-9a-fA-F]{2}) ([0-9a-fA-F]{8})\s*$", re.M)
 DMEM_RE = re.compile(r"^STATE DMEM ([0-9a-fA-F]{8}) ([0-9a-fA-F]{8})\s*$", re.M)
 END_RE = re.compile(r"^STATE END\s*$", re.M)
 
+BOM_UTF8 = b"\xef\xbb\xbf"
+BOM_UTF16_LE = b"\xff\xfe"
+BOM_UTF16_BE = b"\xfe\xff"
+
+
+def read_text_auto(path: str) -> str:
+    """Read UTF-8 / UTF-16 logs.
+
+    PowerShell `xsim ... *> log` writes UTF-16LE with a BOM; plain
+    `>` in some shells writes UTF-8.  Accept both, with or without BOM.
+    """
+    raw = Path(path).read_bytes()
+
+    if raw.startswith(BOM_UTF16_LE) or raw.startswith(BOM_UTF16_BE):
+        return raw.decode("utf-16")
+    if raw.startswith(BOM_UTF8):
+        return raw.decode("utf-8-sig")
+
+    # UTF-16 without a BOM: lots of NUL bytes.
+    if raw.count(b"\x00") > max(8, len(raw) // 4):
+        for enc in ("utf-16-le", "utf-16-be"):
+            try:
+                text = raw.decode(enc)
+            except UnicodeDecodeError:
+                continue
+            if "STATE" in text:
+                return text
+
+    for enc in ("utf-8", "gbk"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("cp1252", errors="replace")
+
 
 def parse(path: str) -> dict:
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    text = read_text_auto(path)
     if not END_RE.search(text):
-        raise SystemExit(f"{path}: missing 'STATE END' (log truncated?)")
+        raise SystemExit(
+            f"{path}: missing 'STATE END' (log truncated, or unsupported "
+            f"encoding; accepted: UTF-8/UTF-16, with or without BOM)"
+        )
 
     pc_match = PC_RE.search(text)
     cycles_match = CYCLES_RE.search(text)
