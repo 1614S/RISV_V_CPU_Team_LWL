@@ -37,10 +37,10 @@ module tb_pc();
             $display("FAIL: Reset failed. PC is %h", pc_out);
 
         // Check the FIRST instruction while PC is still 0
-        if (instr_out == 32'h00500093) 
-            $display("PASS: Instruction 00500093 fetched at address 0.");
+        if (instr_out == 32'h00500293)
+            $display("PASS: Instruction 00500293 fetched at address 0.");
         else 
-            $display("FAIL: Expected 00500093, but got %h", instr_out);
+            $display("FAIL: Expected 00500293, but got %h", instr_out);
 
         // Release reset
         rst = 0;
@@ -53,10 +53,10 @@ module tb_pc();
             $display("FAIL: PC did not update to 4. Current PC: %h", pc_out);
 
         // Check the SECOND instruction after PC updates
-        if (instr_out == 32'h00308113) 
-            $display("PASS: Instruction 00308113 fetched at address 4.");
+        if (instr_out == 32'h00700313)
+            $display("PASS: Instruction 00700313 fetched at address 4.");
         else 
-            $display("FAIL: Expected 00308113, but got %h", instr_out);
+            $display("FAIL: Expected 00700313, but got %h", instr_out);
 
         #100;
         $finish;
