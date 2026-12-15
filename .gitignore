@@ -30,3 +30,7 @@ Thumbs.db
 # \u4eff\u771f\u6784\u5efa\u4ea7\u7269\uff08run_all.ps1 \u751f\u6210\uff09
 xsim.dir/
 sim/build/
+
+# Python
+__pycache__/
+*.pyc
