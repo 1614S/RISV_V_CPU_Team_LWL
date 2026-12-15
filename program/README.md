@@ -78,3 +78,16 @@ python tools/ref_model.py
 | `tb_cpu_mem_branch.hex` | `sim/tb_cpu_mem_branch.v` | 17 | PC=`0x4C` | #6 定向：sw/lw、beq/bne 跳与不跳、jal 正/负偏移、停机 |
 
 这些辅助 HEX 不是 v1.0 全程序冻结三件套的一部分。修改辅助程序时，应同步对应 TB/`exp_*.vh` 并重跑相关测试；全程序 `test_program.hex`、`expected_results.md`、`coverage_matrix.md` 仍按 `report/设计说明/08_全程序测试与验证.md` 第 7 节变更规则处理。
+
+## 7. DUT 验收状态
+
+2026-12-15 #7 在 `sim/tb_cpu.v` 上实跑 `program/test_program.hex`：
+
+- 结果：31 steps、0 error、PASS；
+- 最终 PC：`0x00000084`；
+- 全程 `illegal=0`；
+- 关键终态：`x1=0x6C`、`DMEM[0x100]=42`、`DMEM[0x104]=-2`；
+- 原始日志：`report/仿真结果/regression/full.log`；
+- 关键波形：`report/仿真结果/waveforms/full.wdb`（配置 `full.wcfg`）。
+
+至此 v1.0 全程序已由 DUT 实跑验证；后续若修改程序或接口，按第 7 节规则升 v1.1。
