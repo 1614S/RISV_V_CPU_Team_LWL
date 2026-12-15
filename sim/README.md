@@ -2,20 +2,22 @@
 
 ## 1. 文件清单
 
-当前 `sim/` 共有 **13 个 TB + 4 个 `exp_*.vh`**；`python tools/structure_check.py` 会检查这 17 个文件的结构平衡。
+当前 `sim/` 共有 **13 个 TB + 6 个 `exp_*.vh`**；`python tools/structure_check.py` 会检查这 19 个文件的结构平衡。
+
+另有验证组的回归脚本 `run_all.ps1` 和两个波形采集脚本 `waves_tb_cpu.tcl` / `waves_tb_cpu_mem_branch.tcl`，见下文「一键回归」「波形采集」。
 
 ### 1.1 整机 / 定向 TB
 
 | 文件 | 作用 | 要不要加进 Vivado Sources？ |
 |---|---|---|
-| `tb_cpu.v` | 整机自检 TB（#7 交付物）；支持全程序和三个冒烟配置 | **要**（Simulation Sources） |
+| `tb_cpu.v` | 整机自检 TB（#7 交付物）；支持全程序 v1.0、三个冒烟、`PROG_FULL56`、`PROG_ADV` 六套配置 | **要**（Simulation Sources） |
 | `tb_cpu_mem_branch.v` | #6 定向联调 TB：sw/lw、beq/bne 跳与不跳、jal 正/负偏移、停机 | **要** |
 
 ### 1.2 模块级 TB
 
 | 文件 | 作用 | 要不要加进 Vivado Sources？ |
 |---|---|---|
-| `tb_alu.v` | ALU 测试；目前是观察式打印，待 #A 改成自动 PASS/FAIL | **要** |
+| `tb_alu.v` | ALU 测试；自动 PASS/FAIL（12 条用例） | **要** |
 | `tb_control.v` | 控制单元指令译码/控制信号自检 | **要** |
 | `tb_control_mem.v` | 控制单元访存/分支相关信号自检 | **要** |
 | `tb_dmem.v` | 数据存储器读写、地址和写使能自检 | **要** |
@@ -27,7 +29,7 @@
 | `tb_regfile.v` | 寄存器堆读写/x0/随机测试自检 | **要** |
 | `tb_wbmux.v` | 写回数据选择自检 | **要** |
 
-当前 12 个自检式 TB 已通过；`tb_alu.v` 仍是观察式，待 #A 改成自动 PASS/FAIL。
+当前 13 个 TB 均为自检式并通过；`tb_alu.v` 已由 A 改成自动 PASS/FAIL（12 条用例）。
 
 ### 1.3 期望向量 include
 
@@ -37,6 +39,8 @@
 | `exp_addi.vh` | addi 冒烟期望 | 不要 |
 | `exp_swlw.vh` | sw→lw 冒烟期望 | 不要 |
 | `exp_branch.vh` | 分支/jal 冒烟期望 | 不要 |
+| `exp_full56.vh` | 第二套全程序 57 拍逐拍期望 | 不要 |
+| `exp_adversarial.vh` | 对抗性用例 23 拍逐拍期望 | 不要 |
 
 把 `.vh` 加进 Sources 会被当成 Verilog 源文件编译并报“没有 module”。它们由 `tb_cpu.v` 里的
 `` `include "sim/exp_xxx.vh" `` 引入。
@@ -61,6 +65,12 @@ xvlog -d PROG_ADDI   rtl/*.v sim/tb_cpu.v
 xvlog -d PROG_SWLW   rtl/*.v sim/tb_cpu.v
 xvlog -d PROG_BRANCH rtl/*.v sim/tb_cpu.v
 
+# 第二套全程序 full56（验证组）
+xvlog -d PROG_FULL56 rtl/*.v sim/tb_cpu.v
+
+# 对抗性用例（验证组）
+xvlog -d PROG_ADV    rtl/*.v sim/tb_cpu.v
+
 xelab -debug typical tb_cpu -s tb_cpu_sim
 xsim tb_cpu_sim -runall
 
@@ -70,7 +80,30 @@ xelab -debug typical tb_cpu_mem_branch -s tb_cpu_mem_branch_sim
 xsim tb_cpu_mem_branch_sim -runall
 ```
 
-当前实测状态：全程序 31 steps、0 error、PASS；#6 定向 17 steps、0 error、PASS。
+当前实测状态：`tb_cpu` 六套配置全部 PASS（full 31 / addi 3 / swlw 5 / branch 7 / full56 57 / adv 23，均 0 error）；#6 定向 17 steps、0 error、PASS。
+
+## 一键回归（验证组）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File sim\run_all.ps1
+```
+
+- 跑 `tb_cpu` 的 6 套配置：full / addi / swlw / branch / full56 / adv，每套 `xvlog → xelab → xsim`
+- 双层判定：第一层 TB 逐拍自检；第二层用验证组参考模型 `ref_model/riscv_ref.py` 从 `STATE` 转储独立复算终态
+- 日志写 `report/仿真结果/regression/`，波形写 `sim/build/<配置>.wdb`
+- 可选参数：`-Only full` 只跑一套，`-NoCompare` 跳过第二层；全部通过退出码 0
+
+## 波形采集（wdb 要带数据）
+
+`xsim -runall -wdb` 生成的 wdb 只有信号定义、没有波形数据；必须先 `add_wave` 再 `run all`。
+
+`run_all.ps1` 现在用 `-tclbatch sim/waves_tb_cpu.tcl`（先 add_wave 27 根信号，再 run all）。手工采集：
+
+```powershell
+xsim <snapshot> -tclbatch sim/waves_tb_cpu.tcl -wdb <out.wdb>
+```
+
+归档的 7 个 wdb + 同名 `.wcfg` 在 `report/仿真结果/waveforms/`，打开方式见那里 README。
 
 ## include 路径
 
@@ -111,7 +144,7 @@ PASS
 TB 成功时按验证组 `docs/TB_CONTRACT.md` 的格式打印 `CYCLES` + `STATE ...` + 独立的 `PASS` 行；
 失败时用 `$fatal(1, ...)` 退出，退出码非 0，且**不打印 PASS**。
 
-验证组的 Python ISA 模型只要输出同样的 `STATE` 行，就可以用 #7 的 diff 工具比对：
+验证组参考模型 `ref_model/riscv_ref.py` 已随仓库提供（`dump` 输出同样的 `STATE` 行），可用 #7 的 diff 工具比对：
 
 ```powershell
 python tools/compare_final.py sim/logs/full.log model_final.log
