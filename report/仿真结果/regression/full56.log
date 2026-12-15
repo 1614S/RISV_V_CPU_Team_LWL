@@ -1,0 +1,58 @@
+﻿
+****** xsim v2018.3 (64-bit)
+  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_full56/xsim_script.tcl
+# xsim {snap_full56} -wdb {sim/build/full56.wdb} -autoloadwcfg -runall
+Vivado Simulator 2018.3
+Time resolution is 1 ps
+run -all
+--------------------------------------------------------------
+tb_cpu: program=full56 steps=57
+--------------------------------------------------------------
+SUMMARY prog=full56 steps=57 errors=0 result=PASS
+CYCLES=57
+STATE PC 00000080
+STATE CYCLES 57
+STATE REG 00 00000000
+STATE REG 01 00000064
+STATE REG 02 00000000
+STATE REG 03 00000000
+STATE REG 04 00000000
+STATE REG 05 00000100
+STATE REG 06 00000037
+STATE REG 07 0000000b
+STATE REG 08 0000000b
+STATE REG 09 00000037
+STATE REG 0a 00000000
+STATE REG 0b ffffffff
+STATE REG 0c 00000005
+STATE REG 0d 00000006
+STATE REG 0e 00000005
+STATE REG 0f ffffffff
+STATE REG 10 00000004
+STATE REG 11 fffffffe
+STATE REG 12 fffffffb
+STATE REG 13 00000037
+STATE REG 14 ffffff9c
+STATE REG 15 ffffff9c
+STATE REG 16 00000000
+STATE REG 17 00000007
+STATE REG 18 00000008
+STATE REG 19 00000111
+STATE REG 1a 00000000
+STATE REG 1b 00000000
+STATE REG 1c 00000000
+STATE REG 1d 00000000
+STATE REG 1e 00000000
+STATE REG 1f 00000000
+STATE DMEM 00000100 00000037
+STATE DMEM 00000104 ffffff9c
+STATE END
+RESULT: PASS
+PASS
+$finish called at time : 1200 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/RISC_V_CPU/sim/tb_cpu.v" Line 329
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 14:47:52 2026...

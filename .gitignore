@@ -23,3 +23,6 @@ sim_*/
 Thumbs.db
 
 .vscode/
+
+# 验证组归档的仿真日志与波形（放行）
+!report/仿真结果/**
