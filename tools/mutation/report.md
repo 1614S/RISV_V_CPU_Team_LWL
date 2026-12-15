@@ -23,7 +23,7 @@
 | I2 | immgen.v | B 型选成 I 型立即数 | KILLED | full |
 | I3 | immgen.v | J 型选成 B 型立即数 | KILLED | full |
 | O1 | opmux.v | B 操作数选择取反 | KILLED | full |
-| O2 | opmux.v | A 操作数选择取反（alu_a_sel 恒 0 → 等价变异） | KILLED | full |
+| O2 | opmux.v | A 操作数选择取反（恒走的 rs1_data 分支被换成 pc） | KILLED | full |
 | W1 | wbmux.v | lw 写回地址而非数据 | KILLED | full |
 | W2 | wbmux.v | jal 写回 ALU 结果 | KILLED | full |
 | E1 | opmux.v | A 选择器 alu_a_sel=1 分支（永不触发 → 等价） | SURVIVED | - |

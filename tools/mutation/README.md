@@ -1,6 +1,8 @@
 # 变异测试（Mutation Testing）· CPU 级
 
 > 验证组产出。对着 `rtl/` 的**副本**注入变异，绝不改仓库里的 RTL。
+>
+> 逐条结果：`report.md`　报告页：`report/仿真结果/变异测试.md`
 
 ## 一句话
 
