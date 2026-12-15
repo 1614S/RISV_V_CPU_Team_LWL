@@ -14,8 +14,10 @@
 | `smoke_swlw.hex` | sw/lw 冒烟程序，5 steps，final PC=`0x10` |
 | `smoke_branch.hex` | 分支/jal 冒烟程序，7 steps，final PC=`0x20` |
 | `tb_cpu_mem_branch.hex` | #6 定向联调程序，17 steps，final PC=`0x4C` |
+| `full56.hex` | 第二套全程序（验证组），57 steps，final PC=`0x80` |
+| `adversarial.hex` | 对抗性用例（验证组），23 steps，final PC=`0x64` |
 
-`tools/build_test_program.py` 只生成/重生成全程序三件套（`test_program.hex`、`expected_results.md`、`coverage_matrix.md`），只依赖 Python 标准库。`smoke_*.hex` 由 `tools/ref_model.py` 按内置冒烟用例重生成并核对；`tb_cpu_mem_branch.hex` 是 #6 定向 TB 的配套程序，不由前两个脚本生成。
+`tools/build_test_program.py` 只生成/重生成全程序三件套（`test_program.hex`、`expected_results.md`、`coverage_matrix.md`），只依赖 Python 标准库。`smoke_*.hex` 由 `tools/ref_model.py` 按内置冒烟用例重生成并核对；`tb_cpu_mem_branch.hex` 是 #6 定向 TB 的配套程序，不由前两个脚本生成。`full56.hex`、`adversarial.hex` 由验证组提供，配套期望向量 `sim/exp_full56.vh`、`sim/exp_adversarial.vh`。
 
 ## 2. 接入方式
 
@@ -61,6 +63,13 @@ python tools/ref_model.py
 
 `build_test_program.py` 会重新生成 `test_program.hex`、`expected_results.md` 和 `coverage_matrix.md`，并打印最终非零寄存器/DMEM，便于快速核对。`ref_model.py` 会重生成并核对 `smoke_*.hex` 和 `sim/exp_*.vh`；不要把 `smoke_*.hex` 或 `sim/exp_*.vh` 当作手写文件改。
 
+验证组的两套程序（`full56.hex`、`adversarial.hex`）期望向量由 `ref_model/gen_exp_vh.py` 生成：
+
+```powershell
+python ref_model\gen_exp_vh.py program\full56.hex -o sim\exp_full56.vh --title "full56.hex v1.0"
+python ref_model\gen_exp_vh.py program\adversarial.hex -o sim\exp_adversarial.vh --title "adversarial.hex v1.0"
+```
+
 ## 5. 注意
 
 - 本程序没有 `.data` 段：DMEM 没有初始化文件，数据全部由 `addi`/`sw` 在运行时写入。
@@ -76,6 +85,8 @@ python tools/ref_model.py
 | `smoke_swlw.hex` | `sim/tb_cpu.v` + `-d PROG_SWLW` | 5 | PC=`0x10` | sw/lw 冒烟，配套 `sim/exp_swlw.vh` |
 | `smoke_branch.hex` | `sim/tb_cpu.v` + `-d PROG_BRANCH` | 7 | PC=`0x20` | 分支/jal 冒烟，配套 `sim/exp_branch.vh` |
 | `tb_cpu_mem_branch.hex` | `sim/tb_cpu_mem_branch.v` | 17 | PC=`0x4C` | #6 定向：sw/lw、beq/bne 跳与不跳、jal 正/负偏移、停机 |
+| `full56.hex` | `sim/tb_cpu.v` + `-d PROG_FULL56` | 57 | PC=`0x80` | 第二套全程序（验证组）：后向分支循环；配套 `sim/exp_full56.vh` |
+| `adversarial.hex` | `sim/tb_cpu.v` + `-d PROG_ADV` | 23 | PC=`0x64` | 对抗用例（验证组）：x0、同址读写、未对齐/越界、jal 负偏移；配套 `sim/exp_adversarial.vh` |
 
 这些辅助 HEX 不是 v1.0 全程序冻结三件套的一部分。修改辅助程序时，应同步对应 TB/`exp_*.vh` 并重跑相关测试；全程序 `test_program.hex`、`expected_results.md`、`coverage_matrix.md` 仍按 `report/设计说明/08_全程序测试与验证.md` 第 7 节变更规则处理。
 
@@ -89,5 +100,7 @@ python tools/ref_model.py
 - 关键终态：`x1=0x6C`、`DMEM[0x100]=42`、`DMEM[0x104]=-2`；
 - 原始日志：`report/仿真结果/regression/full.log`；
 - 关键波形：`report/仿真结果/waveforms/full.wdb`（配置 `full.wcfg`）。
+
+其余五套配置（冒烟 ×3、`PROG_FULL56`、`PROG_ADV`）由验证组 `sim/run_all.ps1` 一并回归，结果见 `report/仿真结果/回归台账.md`。
 
 至此 v1.0 全程序已由 DUT 实跑验证；后续若修改程序或接口，按第 7 节规则升 v1.1。

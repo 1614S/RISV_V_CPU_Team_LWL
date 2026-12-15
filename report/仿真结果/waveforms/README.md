@@ -54,3 +54,5 @@ Set-Location "报告目录\report\仿真结果\waveforms"
     xsim <snapshot> -tclbatch sim/waves_tb_cpu.tcl -wdb <out.wdb>
 
 sim/run_all.ps1 已经自动这样做（不再用 -runall，因为那样生成的 wdb 只有信号定义、没有数据）。
+
+波形截图与讲解见 [../波形截图说明.md](../波形截图说明.md)。
