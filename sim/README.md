@@ -1,10 +1,38 @@
 # sim/ 使用说明
 
-## 文件
+## 1. 文件清单
+
+当前 `sim/` 共有 **13 个 TB + 4 个 `exp_*.vh`**；`python tools/structure_check.py` 会检查这 17 个文件的结构平衡。
+
+### 1.1 整机 / 定向 TB
 
 | 文件 | 作用 | 要不要加进 Vivado Sources？ |
 |---|---|---|
-| `tb_cpu.v` | 整机自检 TB（#7 交付物） | **要**（Simulation Sources） |
+| `tb_cpu.v` | 整机自检 TB（#7 交付物）；支持全程序和三个冒烟配置 | **要**（Simulation Sources） |
+| `tb_cpu_mem_branch.v` | #6 定向联调 TB：sw/lw、beq/bne 跳与不跳、jal 正/负偏移、停机 | **要** |
+
+### 1.2 模块级 TB
+
+| 文件 | 作用 | 要不要加进 Vivado Sources？ |
+|---|---|---|
+| `tb_alu.v` | ALU 测试；目前是观察式打印，待 #A 改成自动 PASS/FAIL | **要** |
+| `tb_control.v` | 控制单元指令译码/控制信号自检 | **要** |
+| `tb_control_mem.v` | 控制单元访存/分支相关信号自检 | **要** |
+| `tb_dmem.v` | 数据存储器读写、地址和写使能自检 | **要** |
+| `tb_imem.v` | 指令存储器装载与取指自检 | **要** |
+| `tb_immgen.v` | 立即数生成自检 | **要** |
+| `tb_next_pc.v` | 顺序/分支/跳转下一 PC 自检 | **要** |
+| `tb_opmux.v` | ALU 操作数选择自检 | **要** |
+| `tb_pc.v` | PC 复位、更新与取指自检 | **要** |
+| `tb_regfile.v` | 寄存器堆读写/x0/随机测试自检 | **要** |
+| `tb_wbmux.v` | 写回数据选择自检 | **要** |
+
+当前 12 个自检式 TB 已通过；`tb_alu.v` 仍是观察式，待 #A 改成自动 PASS/FAIL。
+
+### 1.3 期望向量 include
+
+| 文件 | 作用 | 要不要加进 Vivado Sources？ |
+|---|---|---|
 | `exp_full.vh` | 全程序 31 拍逐拍期望 | **不要**，它是 `` `include `` 文件 |
 | `exp_addi.vh` | addi 冒烟期望 | 不要 |
 | `exp_swlw.vh` | sw→lw 冒烟期望 | 不要 |
@@ -22,7 +50,7 @@ TB 里的 `program/...`、`sim/...` 都相对**启动仿真时的当前目录**�
   `$readmemh` 报找不到 `program/test_program.hex`，改用命令行在仓库根跑，或把 `program/`
   复制到那个 xsim 运行目录。
 
-## 四套配置
+## 整机 / 定向配置
 
 ```powershell
 # 全程序（默认）
@@ -35,7 +63,14 @@ xvlog -d PROG_BRANCH rtl/*.v sim/tb_cpu.v
 
 xelab -debug typical tb_cpu -s tb_cpu_sim
 xsim tb_cpu_sim -runall
+
+# #6 定向联调（使用 program/tb_cpu_mem_branch.hex）
+xvlog rtl/*.v sim/tb_cpu_mem_branch.v
+xelab -debug typical tb_cpu_mem_branch -s tb_cpu_mem_branch_sim
+xsim tb_cpu_mem_branch_sim -runall
 ```
+
+当前实测状态：全程序 31 steps、0 error、PASS；#6 定向 17 steps、0 error、PASS。
 
 ## include 路径
 
@@ -59,6 +94,14 @@ STATE REG 01 0000006C
 STATE DMEM 00000100 0000002A
 STATE DMEM 00000104 FFFFFFFE
 STATE END
+RESULT: PASS
+PASS
+```
+
+`tb_cpu_mem_branch.v` 使用专用程序，预期结论为：
+
+```
+SUMMARY prog=tb_cpu_mem_branch steps=17 errors=0 result=PASS
 RESULT: PASS
 PASS
 ```
