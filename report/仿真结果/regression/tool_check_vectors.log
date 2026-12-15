@@ -1,0 +1,16 @@
+﻿used    : EXP_ALU_A_SEL, EXP_ALU_B_SEL, EXP_ALU_OP, EXP_BRANCH, EXP_BRANCH_NE, EXP_DMEM_ADDR, EXP_DMEM_VAL, EXP_HALT_PC, EXP_ILLEGAL, EXP_IMM_SEL, EXP_INSTR, EXP_JUMP, EXP_MEM_ADDR, EXP_MEM_READ, EXP_MEM_WDATA, EXP_MEM_WRITE, EXP_PC, EXP_PCN, EXP_RD, EXP_REGS, EXP_REG_WRITE, EXP_WB, EXP_WB_SEL, N_DMEM, N_STEPS
+unused  : (none)
+N_STEPS=31, vector lines=672
+include: sim/exp_full56.vh exists
+  exp_full56.vh: N_STEPS=57 OK
+include: sim/exp_adversarial.vh exists
+  exp_adversarial.vh: N_STEPS=23 OK
+include: sim/exp_addi.vh exists
+  exp_addi.vh: N_STEPS=3 OK
+include: sim/exp_swlw.vh exists
+  exp_swlw.vh: N_STEPS=5 OK
+include: sim/exp_branch.vh exists
+  exp_branch.vh: N_STEPS=7 OK
+include: sim/exp_full.vh exists
+  exp_full.vh: N_STEPS=31 OK
+RESULT: PASS

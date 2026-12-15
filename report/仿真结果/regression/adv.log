@@ -5,10 +5,38 @@
     ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 
 source xsim.dir/snap_adv/xsim_script.tcl
-# xsim {snap_adv} -wdb {sim/build/adv.wdb} -autoloadwcfg -runall
+# xsim {snap_adv} -wdb {sim/build/adv.wdb} -autoloadwcfg -tclbatch {sim/waves_tb_cpu.tcl}
 Vivado Simulator 2018.3
 Time resolution is 1 ps
-run -all
+source sim/waves_tb_cpu.tcl
+## add_wave /tb_cpu/clk
+## add_wave /tb_cpu/rst
+## add_wave /tb_cpu/pc
+## add_wave /tb_cpu/instr
+## add_wave /tb_cpu/illegal
+## add_wave /tb_cpu/dut/pc_next
+## add_wave /tb_cpu/dut/reg_write
+## add_wave /tb_cpu/dut/rd_addr
+## add_wave /tb_cpu/dut/wb_sel
+## add_wave /tb_cpu/dut/wb_data
+## add_wave /tb_cpu/dut/rs1_addr
+## add_wave /tb_cpu/dut/rs1_data
+## add_wave /tb_cpu/dut/rs2_addr
+## add_wave /tb_cpu/dut/rs2_data
+## add_wave /tb_cpu/dut/imm
+## add_wave /tb_cpu/dut/alu_a
+## add_wave /tb_cpu/dut/alu_b
+## add_wave /tb_cpu/dut/alu_result
+## add_wave /tb_cpu/dut/alu_zero
+## add_wave /tb_cpu/dut/mem_read
+## add_wave /tb_cpu/dut/mem_write
+## add_wave /tb_cpu/dut/u_dmem/addr
+## add_wave /tb_cpu/dut/u_dmem/wdata
+## add_wave /tb_cpu/dut/u_dmem/rdata
+## add_wave /tb_cpu/dut/branch
+## add_wave /tb_cpu/dut/branch_ne
+## add_wave /tb_cpu/dut/jump
+## run all
 --------------------------------------------------------------
 tb_cpu: program=adversarial steps=23
 --------------------------------------------------------------
@@ -52,6 +80,6 @@ STATE DMEM 00000100 00000037
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 520 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/RISC_V_CPU/sim/tb_cpu.v" Line 329
-exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 15 14:47:59 2026...
+$finish called at time : 520 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_cpu.v" Line 329
+## quit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:25 2026...

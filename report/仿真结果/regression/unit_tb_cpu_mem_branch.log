@@ -1,0 +1,17 @@
+﻿
+****** xsim v2018.3 (64-bit)
+  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_u_tb_cpu_mem_branch/xsim_script.tcl
+# xsim {snap_u_tb_cpu_mem_branch} -autoloadwcfg -runall
+Vivado Simulator 2018.3
+Time resolution is 1 ps
+run -all
+SUMMARY prog=tb_cpu_mem_branch steps=17 errors=0 result=PASS
+RESULT: PASS
+PASS
+$finish called at time : 371 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_cpu_mem_branch.v" Line 294
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:48 2026...

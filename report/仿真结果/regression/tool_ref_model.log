@@ -1,0 +1,44 @@
+﻿== 1. HEX file ==
+  lines=34 bytes=340
+  sha256=79D9A114CCDCD6FF3CC033BA0A15C327E230F09036BBA66568B3ECAD38A64F91
+  frozen=OK
+
+== 2. decode ==
+  static instructions=34 code=0x00000000..0x00000084
+  illegal=none
+  mnemonics=['add', 'addi', 'and', 'beq', 'bne', 'jal', 'lw', 'or', 'sub', 'sw']
+
+== 3. simulation ==
+  dynamic steps=31 final_pc=0x00000084
+  x1=0x0000006C x22=99 x24=99
+
+== 4. cross-check expected_results.md ==
+  table rows: static 34/34, dynamic 31/31, regs 32, dmem 2
+  checks=651 mismatches=0
+
+== 4b. coverage_matrix.md counts ==
+  add   static  3 (matrix  3)   dynamic  3 (matrix  3)   OK
+  sub   static  3 (matrix  3)   dynamic  3 (matrix  3)   OK
+  and   static  3 (matrix  3)   dynamic  3 (matrix  3)   OK
+  or    static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  addi  static 13 (matrix 13)   dynamic 10 (matrix 10)   OK
+  lw    static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  sw    static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  beq   static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  bne   static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  jal   static  2 (matrix  2)   dynamic  2 (matrix  2)   OK
+  total  static 34 / dynamic 31   OK
+
+== 5. TB vectors ==
+  sim/exp_full.vh  steps=31
+
+== 6. smoke programs ==
+  smoke_addi.hex: steps=3 pc=0x08 -> sim/exp_addi.vh
+  smoke_swlw.hex: steps=5 pc=0x10 -> sim/exp_swlw.vh
+  smoke_branch.hex: steps=7 pc=0x20 -> sim/exp_branch.vh
+
+== 7. disassembly ==
+  docs/ disassembly written (34 lines)
+  docs/ step lookup table written (31 rows)
+
+RESULT: PASS

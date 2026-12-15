@@ -1,0 +1,30 @@
+﻿
+****** xsim v2018.3 (64-bit)
+  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_u_tb_alu/xsim_script.tcl
+# xsim {snap_u_tb_alu} -autoloadwcfg -runall
+Vivado Simulator 2018.3
+Time resolution is 1 ps
+run -all
+[PASS] #1 op=000 a=1 b=1 -> res=2 zero=0
+[PASS] #2 op=000 a=ffffffff b=1 -> res=0 zero=1
+[PASS] #3 op=001 a=1 b=1 -> res=0 zero=1
+[PASS] #4 op=001 a=ffffffff b=ffffffff -> res=0 zero=1
+[PASS] #5 op=010 a=3 b=5 -> res=1 zero=0
+[PASS] #6 op=010 a=0 b=0 -> res=0 zero=1
+[PASS] #7 op=010 a=ffffffff b=ffffffff -> res=ffffffff zero=0
+[PASS] #8 op=010 a=ffffffff b=0 -> res=0 zero=1
+[PASS] #9 op=011 a=3 b=5 -> res=7 zero=0
+[PASS] #10 op=011 a=0 b=0 -> res=0 zero=1
+[PASS] #11 op=011 a=ffffffff b=ffffffff -> res=ffffffff zero=0
+[PASS] #12 op=011 a=ffffffff b=0 -> res=ffffffff zero=0
+====================================
+ ALU TB Done: total=12  PASS=12  FAIL=0
+====================================
+*** ALL TESTS PASSED ***
+$finish called at time : 120 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_alu.v" Line 68
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:31 2026...
