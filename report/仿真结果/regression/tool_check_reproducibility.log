@@ -1,0 +1,19 @@
+﻿build script : E:\实验报告\数电\大作业\数电大作业harness\_upstream\riscv-cpu\tools\build_test_program.py
+source asm   : E:\实验报告\数电\大作业\数电大作业harness\_upstream\riscv-cpu\program\test_program.asm
+script sha256: F30E9A27F6CE2063E2AB95A2A6EFB55E1A665B9EA05E3CCCCAD61FAEC1FD310F
+
+generator exit code: 0
+
+[OK  ] program/test_program.hex
+         frozen : 79D9A114CCDCD6FF3CC033BA0A15C327E230F09036BBA66568B3ECAD38A64F91  340 B
+         fresh  : 79D9A114CCDCD6FF3CC033BA0A15C327E230F09036BBA66568B3ECAD38A64F91  340 B
+[OK  ] program/expected_results.md
+         frozen : 8E3CAAE5D810A7BCB6BD1729C991C18DCA711BA3572161AB1EC02F69F0706FB6  16457 B
+         fresh  : 8E3CAAE5D810A7BCB6BD1729C991C18DCA711BA3572161AB1EC02F69F0706FB6  16457 B
+[OK  ] program/coverage_matrix.md
+         frozen : 95190DF653A24BBAA0B7DABB066225A31BD546E0B48B7F04C83C40DF705FFFD9  3346 B
+         fresh  : 95190DF653A24BBAA0B7DABB066225A31BD546E0B48B7F04C83C40DF705FFFD9  3346 B
+
+RESULT: PASS
+note: the frozen SHA-256 assumes Windows CRLF newlines (Path.write_text).
+      Regenerate on Windows; on WSL/Linux the .hex bytes (and SHA) will differ.

@@ -27,7 +27,7 @@ Thumbs.db
 # 验证组归档的仿真日志与波形（放行）
 !report/仿真结果/**
 
-# \u4eff\u771f\u6784\u5efa\u4ea7\u7269\uff08run_all.ps1 \u751f\u6210\uff09
+# 仿真构建产物（run_all.ps1 生成）
 xsim.dir/
 sim/build/
 

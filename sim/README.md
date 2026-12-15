@@ -88,10 +88,18 @@ xsim tb_cpu_mem_branch_sim -runall
 powershell -ExecutionPolicy Bypass -File sim\run_all.ps1
 ```
 
-- 跑 `tb_cpu` 的 6 套配置：full / addi / swlw / branch / full56 / adv，每套 `xvlog → xelab → xsim`
-- 双层判定：第一层 TB 逐拍自检；第二层用验证组参考模型 `ref_model/riscv_ref.py` 从 `STATE` 转储独立复算终态
-- 日志写 `report/仿真结果/regression/`，波形写 `sim/build/<配置>.wdb`
-- 可选参数：`-Only full` 只跑一套，`-NoCompare` 跳过第二层；全部通过退出码 0
+完整运行（约 3 分钟）分三部分：
+
+1. **整机 6 套配置**：full / addi / swlw / branch / full56 / adv，每套 `xvlog → xelab → xsim`；
+   双层判定（第一层 TB 逐拍自检；第二层 `ref_model/riscv_ref.py` 从 `STATE` 转储独立复算终态）
+2. **单元 TB 12 个**：`sim/` 下其余 TB（11 个模块级 + `tb_cpu_mem_branch`），共用一次 `xvlog`
+3. **检查工具 4 个**：`tools/` 的 `ref_model.py` / `check_reproducibility.py` / `check_vectors.py` / `structure_check.py`
+
+- 日志：`report/仿真结果/regression/`（整机 `<配置>.log`、单元 `unit_*.log`、工具 `tool_*.log`）
+- 波形：`sim/build/<配置>.wdb`
+- 完整运行会自动写 `report/验收清单.md`（commit / 环境 / 结果 / 覆盖摘要 / 已知限制 / 复现命令）
+- 可选参数：`-Only full` 只跑一套整机配置；`-NoCompare` 跳过第二层；`-SkipUnits` / `-SkipTools` 跳过对应部分
+- 全部通过退出码 0，任一失败退出码 1
 
 ## 波形采集（wdb 要带数据）
 

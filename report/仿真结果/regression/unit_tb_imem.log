@@ -1,0 +1,23 @@
+﻿
+****** xsim v2018.3 (64-bit)
+  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_u_tb_imem/xsim_script.tcl
+# xsim {snap_u_tb_imem} -autoloadwcfg -runall
+Vivado Simulator 2018.3
+Time resolution is 1 ps
+run -all
+PASS tb_imem word 0: addr=00000000 instr=00500293
+PASS tb_imem word 1: addr=00000004 instr=00700313
+PASS tb_imem word 2: addr=00000008 instr=fff00393
+PASS tb_imem unused last word: addr=000003fc instr=00000000
+PASS tb_imem out of range: addr=00000400 instr=00000000
+PASS tb_imem asynchronous re-read word 0: addr=00000000 instr=00500293
+TB_IMEM PASS: 6 checks
+RESULT: PASS
+PASS
+$finish called at time : 6 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_imem.v" Line 63
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:20:08 2026...
