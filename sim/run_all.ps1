@@ -130,7 +130,8 @@ try {
             continue
         }
 
-        $o3 = & (Join-Path $VivadoBin 'xsim.bat') @($snap,'-runall','-log',"sim/build/$($c.Tag).xsim.log",'-wdb',"sim/build/$($c.Tag).wdb") 2>&1 | ForEach-Object { "$_" }
+        # 用 tclbatch：先 add_wave 再 run all，这样 wdb 里才会记录波形数据
+        $o3 = & (Join-Path $VivadoBin 'xsim.bat') @($snap,'-tclbatch','sim/waves_tb_cpu.tcl','-log',"sim/build/$($c.Tag).xsim.log",'-wdb',"sim/build/$($c.Tag).wdb") 2>&1 | ForEach-Object { "$_" }
         $code = $LASTEXITCODE
         $txt  = ($o3 -join "`r`n")
         Set-Content -LiteralPath (Join-Path $logDir "$($c.Tag).log") -Value $txt -Encoding UTF8

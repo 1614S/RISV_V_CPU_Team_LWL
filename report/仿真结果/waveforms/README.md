@@ -44,3 +44,13 @@ Set-Location "报告目录\report\仿真结果\waveforms"
 访存：`dut.u_dmem.addr / wdata / rdata`。
 
 信号都在 `/tb_cpu/dut/…` 下（`tb_cpu_mem_branch.wcfg` 对应的是 `/tb_cpu_mem_branch/…`）。
+
+## wdb 里的数据
+
+这 7 个 wdb 是在 dd_wave 27 个信号之后跑出来的，波形数据完整。
+
+采集方式见 sim/waves_tb_cpu.tcl：
+
+    xsim <snapshot> -tclbatch sim/waves_tb_cpu.tcl -wdb <out.wdb>
+
+sim/run_all.ps1 已经自动这样做（不再用 -runall，因为那样生成的 wdb 只有信号定义、没有数据）。
