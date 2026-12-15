@@ -46,7 +46,13 @@ module tb_cpu;
   localparam MAX_CYCLES = 1024;
   localparam MAX_ERRORS = 20;
 
-`ifdef PROG_ADDI
+`ifdef PROG_FULL56
+  localparam PROG_NAME = "full56";
+`include "sim/exp_full56.vh"
+`elsif PROG_ADV
+  localparam PROG_NAME = "adversarial";
+`include "sim/exp_adversarial.vh"
+`elsif PROG_ADDI
   localparam PROG_NAME = "smoke_addi";
 `include "sim/exp_addi.vh"
 `elsif PROG_SWLW
@@ -79,7 +85,11 @@ module tb_cpu;
 
   // Smoke tests use different IMEM images.  The full program relies on the
   // default parameter of imem: "program/test_program.hex".
-`ifdef PROG_ADDI
+`ifdef PROG_FULL56
+  defparam dut.u_imem.INIT_FILE = "program/full56.hex";
+`elsif PROG_ADV
+  defparam dut.u_imem.INIT_FILE = "program/adversarial.hex";
+`elsif PROG_ADDI
   defparam dut.u_imem.INIT_FILE = "program/smoke_addi.hex";
 `elsif PROG_SWLW
   defparam dut.u_imem.INIT_FILE = "program/smoke_swlw.hex";
@@ -197,7 +207,9 @@ module tb_cpu;
       if (EXP_REG_WRITE[step] && (EXP_RD[step] != 5'd0))
         check32("regfile", EXP_WB[step], dut.u_regfile.regs[EXP_RD[step]]);
 
-      if (EXP_MEM_WRITE[step]) begin
+      // 越界/未对齐的 sw 按文档 2.4 是「写忽略」，不能当写成功
+      if (EXP_MEM_WRITE[step] && (EXP_MEM_ADDR[step] < 32'h0000_0400)
+                             && (EXP_MEM_ADDR[step][1:0] == 2'b00)) begin
         idx = EXP_MEM_ADDR[step] >> 2;
         check32("dmem", EXP_MEM_WDATA[step], dut.u_dmem.mem[idx]);
       end
