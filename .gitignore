@@ -34,3 +34,5 @@ sim/build/
 # Python
 __pycache__/
 *.pyc
+tools/mutation/_scratch/
+tools/mutation/out/
