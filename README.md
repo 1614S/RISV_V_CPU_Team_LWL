@@ -16,4 +16,4 @@ RISC-V 单周期 CPU 课程设计（10 条必做指令，单周期，Verilog-200
 关键文档：
 - 架构与接口契约：`docs/RISC_V_CPU_架构与接口定义_v1.0.md`
 - Testbench 输出契约：`docs/TB_CONTRACT.md`
-- 一键验收清单：eport/验收清单.md（由 sim/run_all.ps1 全量运行生成）
+- 一键验收清单：`report/验收清单.md`（由 `sim/run_all.ps1` 全量运行生成）
