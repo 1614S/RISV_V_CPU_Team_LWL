@@ -74,13 +74,15 @@ module tb_cpu;
   wire [31:0] pc;
   wire [31:0] instr;
   wire        illegal;
+  wire [31:0] mmio_out;
 
   cpu dut (
-    .clk     (clk),
-    .rst     (rst),
-    .pc      (pc),
-    .instr   (instr),
-    .illegal (illegal)
+    .clk      (clk),
+    .rst      (rst),
+    .pc       (pc),
+    .instr    (instr),
+    .illegal  (illegal),
+    .mmio_out (mmio_out)
   );
 
   // Smoke tests use different IMEM images.  The full program relies on the

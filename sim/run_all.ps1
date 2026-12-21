@@ -204,6 +204,8 @@ try {
                     'tb_control.v'        = @{ Pass='Test finished: PASS=\d+ FAIL=0'; Fail='FAIL=[1-9]' }
                     'tb_control_mem.v'    = @{ Pass='PASSED: all \d+ tests passed';   Fail='FAILED' }
                     'tb_cpu_mem_branch.v' = @{ Pass='RESULT:\s*PASS';                 Fail='RESULT:\s*FAIL' }
+                    'tb_mmio.v'           = @{ Pass='RESULT:\s*PASS';                 Fail='RESULT:\s*FAIL' }
+                    'tb_cpu_mmio.v'       = @{ Pass='RESULT:\s*PASS';                 Fail='RESULT:\s*FAIL' }
                     'tb_dmem.v'           = @{ Pass='TB_DMEM PASS';                   Fail='TB_DMEM FAIL' }
                     'tb_imem.v'           = @{ Pass='RESULT:\s*PASS';                 Fail='RESULT:\s*FAIL' }
                     'tb_immgen.v'         = @{ Pass='ALL TESTS PASSED';               Fail='TEST FAILED' }
