@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------------
 // rtl/cpu.v
-// RISC-V single-cycle CPU - compile-only interface skeleton (interface v1.0)
+// RISC-V single-cycle CPU - interface v1.0 + optional MMIO extension (v1.1 draft)
 // Owner: 5
 // This top level is intentionally structural only.  #6 must submit wiring
 // changes as a patch + tb_cpu_mem_branch.v; #5 is the only writer of cpu.v.
@@ -12,7 +12,8 @@ module cpu (
     input  wire        rst,
     output wire [31:0] pc,
     output wire [31:0] instr,
-    output wire        illegal
+    output wire        illegal,
+    output wire [31:0] mmio_out   // optional MMIO output register (v1.1 extension)
 );
 
     // Internal nets (pc/instr/illegal are the output ports declared above).
@@ -130,6 +131,17 @@ module cpu (
         .addr  (alu_result),
         .wdata (rs2_data),
         .rdata (mem_rdata)
+    );
+
+    // Optional MMIO extension: a store to 0x400 updates the output register.
+    // 0x400 is outside the 1 KiB DMEM window, so u_dmem ignores this write.
+    mmio u_mmio (
+        .clk   (clk),
+        .rst   (rst),
+        .we    (mem_write),
+        .addr  (alu_result),
+        .wdata (rs2_data),
+        .out   (mmio_out)
     );
 
     wbmux u_wbmux (

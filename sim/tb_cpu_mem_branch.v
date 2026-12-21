@@ -22,13 +22,15 @@ module tb_cpu_mem_branch;
     wire [31:0] pc;
     wire [31:0] instr;
     wire        illegal;
+    wire [31:0] mmio_out;
 
     cpu dut (
-        .clk     (clk),
-        .rst     (rst),
-        .pc      (pc),
-        .instr   (instr),
-        .illegal (illegal)
+        .clk      (clk),
+        .rst      (rst),
+        .pc       (pc),
+        .instr    (instr),
+        .illegal  (illegal),
+        .mmio_out (mmio_out)
     );
 
     // 本 TB 使用专用定向程序（相对仿真运行目录）
