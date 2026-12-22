@@ -1,12 +1,12 @@
 ﻿
-****** xsim v2018.3 (64-bit)
-  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
-  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
-    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+****** xsim v2020.2 (64-bit)
+  **** SW Build 3064766 on Wed Nov 18 09:12:45 MST 2020
+  **** IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
+    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 
 source xsim.dir/snap_full/xsim_script.tcl
 # xsim {snap_full} -wdb {sim/build/full.wdb} -autoloadwcfg -tclbatch {sim/waves_tb_cpu.tcl}
-Vivado Simulator 2018.3
+Vivado Simulator 2020.2
 Time resolution is 1 ps
 source sim/waves_tb_cpu.tcl
 ## add_wave /tb_cpu/clk
@@ -81,6 +81,6 @@ STATE DMEM 00000104 fffffffe
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 680 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_cpu.v" Line 329
+$finish called at time : 680 ns : File "D:/大二上/数电实验/大作业/RISV_V_CPU_Team_LWL-git/sim/tb_cpu.v" Line 331
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:18:53 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 15:44:19 2026...

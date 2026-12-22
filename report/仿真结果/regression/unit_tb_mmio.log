@@ -1,0 +1,15 @@
+﻿
+****** xsim v2020.2 (64-bit)
+  **** SW Build 3064766 on Wed Nov 18 09:12:45 MST 2020
+  **** IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
+    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/snap_u_tb_mmio/xsim_script.tcl
+# xsim {snap_u_tb_mmio} -autoloadwcfg -runall
+Vivado Simulator 2020.2
+Time resolution is 1 ps
+run -all
+RESULT: PASS
+$finish called at time : 240 ns : File "D:/大二上/数电实验/大作业/RISV_V_CPU_Team_LWL-git/sim/tb_mmio.v" Line 96
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 15:49:47 2026...

@@ -1,12 +1,12 @@
 ﻿
-****** xsim v2018.3 (64-bit)
-  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
-  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
-    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+****** xsim v2020.2 (64-bit)
+  **** SW Build 3064766 on Wed Nov 18 09:12:45 MST 2020
+  **** IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
+    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 
 source xsim.dir/snap_u_tb_control_mem/xsim_script.tcl
 # xsim {snap_u_tb_control_mem} -autoloadwcfg -runall
-Vivado Simulator 2018.3
+Vivado Simulator 2020.2
 Time resolution is 1 ps
 run -all
 PASS lw x7,0(x5)
@@ -21,6 +21,6 @@ PASS bne x5,x6,-8
 PASS jal x1,-8
 PASS lw after illegal
 tb_control_mem PASSED: all 31 tests passed
-$finish called at time : 31 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_control_mem.v" Line 140
+$finish called at time : 31 ns : File "D:/大二上/数电实验/大作业/RISV_V_CPU_Team_LWL-git/sim/tb_control_mem.v" Line 140
 exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:42 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 15:47:39 2026...
