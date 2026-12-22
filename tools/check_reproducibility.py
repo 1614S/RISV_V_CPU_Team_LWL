@@ -53,8 +53,8 @@ def main() -> int:
         print(f"ERROR: missing {ASM}")
         return 1
 
-    print("build script :", SCRIPT)
-    print("source asm   :", ASM)
+    print("build script :", SCRIPT.relative_to(ROOT).as_posix())
+    print("source asm   :", ASM.relative_to(ROOT).as_posix())
     print("script sha256:", sha256(SCRIPT))
     print()
 

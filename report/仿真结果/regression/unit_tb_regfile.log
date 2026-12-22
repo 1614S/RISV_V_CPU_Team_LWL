@@ -21,6 +21,6 @@ STAGE 8: full-width data patterns and repeated overwrite
 STAGE 9: 100 fixed-seed randomized reference-model rounds
 STAGE 10: synchronous reset, short reset pulse, reset priority
 ALL TESTS PASSED: 648 checks, 10 stages, time=2171 ns
-$finish called at time : 2171 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_regfile.v" Line 253
+$finish called at time : 2171 ns : File "sim/tb_regfile.v" Line 253
 exit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:20:47 2026...

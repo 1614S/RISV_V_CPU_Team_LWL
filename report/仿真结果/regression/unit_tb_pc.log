@@ -13,6 +13,6 @@ PASS: Reset successful. PC is 0.
 PASS: Instruction 00500293 fetched at address 0.
 PASS: PC updated to 4.
 PASS: Instruction 00700313 fetched at address 4.
-$finish called at time : 145 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_pc.v" Line 62
+$finish called at time : 145 ns : File "sim/tb_pc.v" Line 62
 exit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:20:37 2026...

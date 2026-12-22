@@ -23,6 +23,6 @@ PASS: illegal
 --------------------------------
 Test finished: PASS=11 FAIL=0
 --------------------------------
-$finish called at time : 110 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_control.v" Line 144
+$finish called at time : 110 ns : File "sim/tb_control.v" Line 144
 exit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:37 2026...

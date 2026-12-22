@@ -1,5 +1,5 @@
-﻿build script : E:\实验报告\数电\大作业\数电大作业harness\_upstream\riscv-cpu\tools\build_test_program.py
-source asm   : E:\实验报告\数电\大作业\数电大作业harness\_upstream\riscv-cpu\program\test_program.asm
+﻿build script : tools/build_test_program.py
+source asm   : program/test_program.asm
 script sha256: F30E9A27F6CE2063E2AB95A2A6EFB55E1A665B9EA05E3CCCCAD61FAEC1FD310F
 
 generator exit code: 0

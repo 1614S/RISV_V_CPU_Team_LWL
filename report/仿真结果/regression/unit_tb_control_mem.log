@@ -21,6 +21,6 @@ PASS bne x5,x6,-8
 PASS jal x1,-8
 PASS lw after illegal
 tb_control_mem PASSED: all 31 tests passed
-$finish called at time : 31 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_control_mem.v" Line 140
+$finish called at time : 31 ns : File "sim/tb_control_mem.v" Line 140
 exit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:42 2026...
