@@ -71,7 +71,7 @@ $logDir = Join-Path $ProjectRoot 'report\仿真结果\dmem'
 if (-not (Test-Path -LiteralPath $logDir)) {
     New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 }
-$log = Join-Path $logDir 'tb_dmem_random_xsim.txt'
+$log = Join-Path $logDir 'tb_dmem_random_20261215_xsim.txt'
 
 Copy-Item -LiteralPath $rtl -Destination (Join-Path $build 'dmem.v') -Force
 Copy-Item -LiteralPath $tb  -Destination (Join-Path $build 'tb_dmem_random.v') -Force

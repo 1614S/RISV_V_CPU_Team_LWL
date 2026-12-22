@@ -62,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File sim\run_dmem_random.ps1 `
 日志保存到：
 
 ```text
-report\仿真结果\dmem\tb_dmem_random_xsim.txt
+report\仿真结果\dmem\tb_dmem_random_20261215_xsim.txt
 ```
 
 ## 边界
