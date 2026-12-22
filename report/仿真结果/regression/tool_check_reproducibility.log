@@ -1,5 +1,5 @@
-﻿build script : D:\大二上\数电实验\大作业\RISV_V_CPU_Team_LWL-git\tools\build_test_program.py
-source asm   : D:\大二上\数电实验\大作业\RISV_V_CPU_Team_LWL-git\program\test_program.asm
+﻿build script : tools/build_test_program.py
+source asm   : program/test_program.asm
 script sha256: F30E9A27F6CE2063E2AB95A2A6EFB55E1A665B9EA05E3CCCCAD61FAEC1FD310F
 
 generator exit code: 0

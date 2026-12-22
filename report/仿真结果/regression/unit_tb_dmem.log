@@ -1,12 +1,12 @@
 ﻿
-****** xsim v2020.2 (64-bit)
-  **** SW Build 3064766 on Wed Nov 18 09:12:45 MST 2020
-  **** IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
-    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+****** xsim v2018.3 (64-bit)
+  **** SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+  **** IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+    ** Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 
 source xsim.dir/snap_u_tb_dmem/xsim_script.tcl
 # xsim {snap_u_tb_dmem} -autoloadwcfg -runall
-Vivado Simulator 2020.2
+Vivado Simulator 2018.3
 Time resolution is 1 ps
 run -all
 PASS initial value is zero
@@ -28,6 +28,6 @@ PASS out-of-range read returns zero
 PASS same-address read before write edge
 PASS same-address read after write edge
 TB_DMEM PASS: 18 checks
-$finish called at time : 391 ns : File "D:/大二上/数电实验/大作业/RISV_V_CPU_Team_LWL-git/sim/tb_dmem.v" Line 174
+$finish called at time : 391 ns : File "sim/tb_dmem.v" Line 174
 exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 15:48:47 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:26:08 2026...

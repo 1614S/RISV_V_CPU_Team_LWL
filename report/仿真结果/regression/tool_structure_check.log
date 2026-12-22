@@ -4,7 +4,9 @@ tb_control_mem.v: balanced
 tb_cpu.v: balanced
 tb_cpu_mem_branch.v: balanced
 tb_cpu_mmio.v: balanced
+tb_cpu_state.v: balanced
 tb_dmem.v: balanced
+tb_dmem_random.v: balanced
 tb_imem.v: balanced
 tb_immgen.v: balanced
 tb_mmio.v: balanced
