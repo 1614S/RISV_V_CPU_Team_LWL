@@ -21,3 +21,4 @@ RISC-V 单周期 CPU 课程设计（10 条必做指令，单周期，Verilog-200
 - Testbench 输出契约：`docs/TB_CONTRACT.md`
 - 一键验收清单：`report/验收清单.md`（由 `sim/run_all.ps1` 全量运行生成）
 - 规格-测试-证据追溯矩阵：`docs/规格-测试-证据追溯矩阵.md`
+- 验证组工作梳理：`report/仿真结果/验证组工作梳理.md`
