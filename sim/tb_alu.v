@@ -15,10 +15,8 @@ module tb_alu;
 
     alu u_alu (.a(a), .b(b), .alu_op(alu_op), .result(result), .zero(zero));
 
-    // ===== 自动判分要用的三个计数器 =====
     integer total = 0, pass = 0, fail = 0;
 
-    // ===== 核心：施加激励->等一拍->比对期望->打印 PASS/FAIL =====
     task check;
         input [31:0] ta, tb;
         input [2:0]  top;
@@ -65,6 +63,6 @@ module tb_alu;
         if (fail == 0) $display("*** ALL TESTS PASSED ***");
         else           $display("*** SOME TESTS FAILED ***");
 
-        $finish;   // 原来是 $stop，改成 $finish 跑完自动结束
+        $finish;   
     end
 endmodule
