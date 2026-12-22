@@ -25,6 +25,6 @@ run -all
  ALU TB Done: total=12  PASS=12  FAIL=0
 ====================================
 *** ALL TESTS PASSED ***
-$finish called at time : 120 ns : File "sim/tb_alu.v" Line 68
+$finish called at time : 120 ns : File "sim/tb_alu.v" Line 66
 exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:31 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:25:35 2026...

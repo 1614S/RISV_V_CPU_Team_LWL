@@ -80,6 +80,6 @@ STATE DMEM 00000100 00000037
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 520 ns : File "sim/tb_cpu.v" Line 329
+$finish called at time : 520 ns : File "sim/tb_cpu.v" Line 331
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:25 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:25:28 2026...
