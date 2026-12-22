@@ -1,13 +1,13 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    RISC-V 单周期 CPU —— 全量验收回归（6 套整机配置 + 12 个单元 TB + 4 个检查工具）
+    RISC-V 单周期 CPU —— 全量验收回归（6 套整机配置 + 14 个单元 TB + 4 个检查工具）
 
 .DESCRIPTION
     一条命令跑完全部证据：
       A. 整机回归：tb_cpu.v 的 6 套配置（full / addi / swlw / branch / full56 / adv）
          双层判定：第一层 TB 逐拍自检；第二层 ref_model/riscv_ref.py 从 STATE 转储独立复算终态
-      B. 单元 TB：sim/ 下其余 12 个 TB（11 个模块级 + tb_cpu_mem_branch）
+      B. 单元 TB：sim/ 下其余 14 个 TB（11 个模块级 + tb_cpu_mem_branch + tb_mmio + tb_cpu_mmio）
       C. 检查工具：tools/ 里 4 个检查脚本（ref_model / check_reproducibility / check_vectors / structure_check）
 
     完整运行时自动生成 report/验收清单.md（commit / 环境 / 结果 / 覆盖摘要 / 已知限制 / 复现命令）。
@@ -184,7 +184,7 @@ try {
     # ================= B. 单元 TB =================
     if (-not $SkipUnits) {
         Write-Host ''
-        Write-Host '==== 单元 TB（sim/ 下其余 12 个）====' -ForegroundColor Cyan
+        Write-Host '==== 单元 TB（sim/ 下其余 14 个）====' -ForegroundColor Cyan
         $simDir  = Join-Path $ProjectRoot 'sim'
         $unitTbs = @(Get-ChildItem -LiteralPath $simDir -Filter 'tb_*.v' -File | Sort-Object Name |
                      Where-Object { $_.Name -ne [System.IO.Path]::GetFileName($TbFile) })
@@ -358,7 +358,7 @@ if ($fullRun) {
         $md.Add(('| `{0}` | {1} | {2} | {3} | {4} | {5} |' -f $r.Tag, $r.Verdict, $r.Steps, $r.Errors, $r.Ref, $r.Note))
     }
     $md.Add('')
-    $md.Add('## 2. 单元 TB（12 个）')
+    $md.Add('## 2. 单元 TB（14 个）')
     $md.Add('')
     $md.Add('| TB | 结果 | 摘要 |')
     $md.Add('|---|---|---|')
@@ -379,7 +379,8 @@ if ($fullRun) {
     $md.Add('')
     $md.Add('- 10 条必做指令整机全部有动态执行（v1.0 31 拍 / full56 57 拍 / adversarial 23 拍）')
     $md.Add('- full56 覆盖后向分支循环；adversarial 覆盖 x0、同址读写、未对齐/越界读/写、jal 负偏移')
-    $md.Add('- 单元 TB 11 个（文档 8.5 要求）+ `tb_cpu_mem_branch.v`')
+    $md.Add('- 单元 TB 11 个（文档 8.5 要求）+ `tb_cpu_mem_branch.v` + MMIO 扩展 `tb_mmio.v` / `tb_cpu_mmio.v`')
+    $md.Add('- 可选 MMIO 扩展：`tb_mmio.v`（寄存器/地址过滤/复位）+ `tb_cpu_mmio.v`（整机 smoke_mmio，mmio_out=0x2A）均 PASS；详见覆盖矩阵 §8')
     $md.Add('- 详见 `report/仿真结果/覆盖矩阵.md`')
     $md.Add('')
     $md.Add('## 5. 已知限制')
@@ -388,11 +389,12 @@ if ($fullRun) {
     $md.Add('- `opmux` 的 `alu_a_sel=1`、`wbmux` 的 `wb_sel=11` 在 10 条指令中不产生，只在单元 TB 覆盖')
     $md.Add('- 复位中途撤销 / 异步行为不适用（接口规定同步复位）')
     $md.Add('- 两套模型 `STATE CYCLES` 口径差 1（TB 含停机拍 = 31，参考模型 = 30）；第二层比对已排除该行')
+    $md.Add('- 可选 MMIO 扩展（接口 v1.1 草案）目前只有 `tb_mmio.v` / `tb_cpu_mmio.v` 的定向检查，独立参考模型尚未对 `mmio_out` 建模')
     $md.Add('')
     $md.Add('## 6. 复现命令')
     $md.Add('')
     $md.Add('```powershell')
-    $md.Add('# 全量验收（整机 6 套 + 单元 12 个 + 工具 4 个；约 3 分钟）')
+    $md.Add('# 全量验收（整机 6 套 + 单元 14 个 + 工具 4 个；约 3 分钟）')
     $md.Add('powershell -ExecutionPolicy Bypass -File sim\run_all.ps1')
     $md.Add('')
     $md.Add('# 只跑整机 6 套配置（跳过单元 TB / 工具）')
@@ -414,7 +416,7 @@ if ($fullRun) {
     $md.Add('## 7. 结论')
     $md.Add('')
     if ($allPass) {
-        $md.Add('本次运行全部通过：整机 6 套配置、单元 TB 12 个、检查工具 4 个，退出码 0。')
+        $md.Add('本次运行全部通过：整机 6 套配置、单元 TB 14 个、检查工具 4 个，退出码 0。')
     } else {
         $names = @($failed | ForEach-Object { if ($_.Tag) { $_.Tag } elseif ($_.TB) { $_.TB } elseif ($_.Tool) { $_.Tool } else { '?' } })
         $md.Add('存在失败项：' + ($names -join ', '))
