@@ -1,0 +1,4 @@
+RANDOM seed=20261215 operations=10000 checks=2580000 errors=0
+COUNT valid=7544 unaligned=1245 out_of_range=1211
+COUNT read_only=3771 write_only=3766 simultaneous=1261 idle=1202
+RESULT: PASS
