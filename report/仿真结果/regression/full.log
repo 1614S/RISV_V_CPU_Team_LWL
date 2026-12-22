@@ -44,6 +44,7 @@ SUMMARY prog=test_program_v1.0 steps=31 errors=0 result=PASS
 CYCLES=31
 STATE PC 00000084
 STATE CYCLES 31
+STATE MMIO 00000000
 STATE REG 00 00000000
 STATE REG 01 0000006c
 STATE REG 02 00000000
@@ -81,6 +82,6 @@ STATE DMEM 00000104 fffffffe
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 680 ns : File "sim/tb_cpu.v" Line 331
+$finish called at time : 680 ns : File "sim/tb_cpu.v" Line 332
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:24:51 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:52:00 2026...

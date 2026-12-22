@@ -44,6 +44,7 @@ SUMMARY prog=adversarial steps=23 errors=0 result=PASS
 CYCLES=23
 STATE PC 00000064
 STATE CYCLES 23
+STATE MMIO 0000002a
 STATE REG 00 00000000
 STATE REG 01 00000000
 STATE REG 02 00000000
@@ -80,6 +81,6 @@ STATE DMEM 00000100 00000037
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 520 ns : File "sim/tb_cpu.v" Line 331
+$finish called at time : 520 ns : File "sim/tb_cpu.v" Line 332
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:25:28 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:52:38 2026...

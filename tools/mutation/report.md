@@ -31,7 +31,13 @@
 | E3 | wbmux.v | WB mux default 分支（wb_sel 恒合法 → 等价） | SURVIVED | - |
 | B1 | dmem.v | 未对齐读不再返回 0（全程序无未对齐 → 存活；对抗测试有 → 杀） | KILLED | adv |
 | B2 | dmem.v | 未对齐写不再忽略（全程序无未对齐 → 存活；对抗测试有 → 杀） | KILLED | adv |
+| M1 | mmio.v | MMIO 地址比较错成 0x404 | KILLED | tb_mmio |
+| M2 | mmio.v | MMIO 地址比较错成 0x3FC | KILLED | tb_mmio |
+| M3 | mmio.v | 同步复位不清零 | KILLED | tb_mmio |
+| M4 | mmio.v | MMIO 写使能条件取反 | KILLED | tb_mmio |
+| M5 | mmio.v | MMIO 写入值取成地址 | KILLED | tb_mmio |
+| M6 | mmio.v | MMIO 写忽略 we 条件 | KILLED | tb_mmio |
 
-- killed = 26 / survived = 3 / bad-spec = 0 / total = 29
-- 原始 kill rate = 26/29
+- killed = 32 / survived = 3 / bad-spec = 0 / total = 35
+- 原始 kill rate = 32/35
 - 注：等价变异体需人工标注后再算修正后的 kill rate。

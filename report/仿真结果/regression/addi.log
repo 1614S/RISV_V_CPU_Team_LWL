@@ -44,6 +44,7 @@ SUMMARY prog=smoke_addi steps=3 errors=0 result=PASS
 CYCLES=3
 STATE PC 00000008
 STATE CYCLES 3
+STATE MMIO 00000000
 STATE REG 00 00000000
 STATE REG 01 00000000
 STATE REG 02 00000000
@@ -79,6 +80,6 @@ STATE REG 1f 00000000
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 120 ns : File "sim/tb_cpu.v" Line 331
+$finish called at time : 120 ns : File "sim/tb_cpu.v" Line 332
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:24:58 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:52:07 2026...

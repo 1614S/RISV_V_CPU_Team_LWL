@@ -1,7 +1,8 @@
 # MMIO 输出寄存器扩展说明（可选，接口 v1.1 草案）
 
 > 基于接口 v1.0，作为可选扩展；不改变已有的 10 条指令语义和 v1.0 全程序测试。
-> 适用仓库：`RISV_V_CPU_Team_LWL-main`；本文件是扩展说明，v1.0 架构文档保持冻结。
+> 当前 main 的统一口径：**v1.0 必做基线（5 个 `cpu` 顶层端口、10 条指令） + 可选 v1.1 MMIO 扩展（`mmio_out`）**。
+> v1.0 架构文档保持为必做基线；本文件定义可选扩展，二者并存，不互相替代。
 
 ## 1. 顶层端口
 
@@ -42,10 +43,10 @@ module cpu (
 | `rtl/mmio.v` | 新增 | `mmio` 模块；一个 32-bit 同步输出寄存器 |
 | `rtl/cpu.v` | 修改 | 增加 `mmio_out[31:0]` 端口，例化 `mmio`；原 5 个端口不变 |
 | `sim/tb_mmio.v` | 新增 | `mmio` 单元测试：复位、地址过滤、写入/更新/复位 |
-| `sim/tb_cpu_mmio.v` | 新增 | 整机定向测试：4 条指令写入 `0x400`，检查 `mmio_out=0x2A` |
+| `sim/tb_cpu_mmio.v` | 新增 | 整机定向测试：写入 `0x400`、`lw 0x400` 返回 0、DMEM 侧效应，检查 `mmio_out=0x2A` |
 | `sim/tb_cpu.v` | 修改 | DUT 端口连接 `mmio_out`（原有 6 套配置的检查逻辑不变） |
 | `sim/tb_cpu_mem_branch.v` | 修改 | DUT 端口连接 `mmio_out`（原测试逻辑不变） |
-| `program/smoke_mmio.hex/.asm` | 新增 | 4 条指令的 MMIO 冒烟程序 |
+| `program/smoke_mmio.hex/.asm` | 新增 | 9 条静态指令（8 条动态 + 停机）的 MMIO 冒烟与侧效应程序 |
 | `docs/MMIO输出寄存器_扩展说明.md` | 新增 | 本文件 |
 | `report/设计说明/B_重型部分_MMIO.md` | 新增 | 报告用说明、测试和综合步骤 |
 
@@ -55,11 +56,16 @@ module cpu (
 
 `program/smoke_mmio.hex`：
 
-```text
-40000293   # 0x00 addi x5, x0, 0x400
-02A00313   # 0x04 addi x6, x0, 0x2A
-0062A023   # 0x08 sw   x6, 0(x5)
-0000006F   # 0x0C jal  x0, 0
+```asm
+addi x5, x0, 0x400   # 0x00 MMIO address
+addi x6, x0, 0x2A    # 0x04 value to output
+addi x7, x0, 0x100   # 0x08 normal DMEM sentinel address
+addi x8, x0, 0x55    # 0x0C sentinel value
+sw   x8, 0(x7)       # 0x10 DMEM[0x100] = 0x55
+sw   x6, 0(x5)       # 0x14 write MMIO_OUT = 0x2A; must not write DMEM
+lw   x9, 0(x5)       # 0x18 lw 0x400 -> 0 (MMIO is write-only)
+lw   x10, 0(x7)      # 0x1C read DMEM[0x100] -> 0x55
+jal  x0, 0           # 0x20 halt
 ```
 
 预期：
@@ -67,9 +73,14 @@ module cpu (
 ```text
 x5        = 0x00000400
 x6        = 0x0000002A
+x7        = 0x00000100
+x8        = 0x00000055
+x9        = 0x00000000
+x10       = 0x00000055
 mmio_out  = 0x0000002A
-PC        = 0x0000000C
+PC        = 0x00000020
 illegal   = 0
+DMEM[0x100] = 0x00000055，其余 DMEM 字保持 0
 ```
 
 `tb_cpu_mmio.v` 用 `program/smoke_mmio.hex`；`tb_mmio.v` 单独验证 MMIO 模块对 `0x100`、`0x400`、`0x404` 的地址过滤与复位行为。
@@ -90,7 +101,7 @@ xsim tb_cpu_mmio_sim -runall
 
 以上命令都期望 `RESULT: PASS`。原有 6 套整机配置和单元 TB 仍应继续跑，确认加端口没有影响 v1.0。
 
-> 2026-12-21 在 Vivado 2026.1 GUI 实测：`tb_mmio` PASS（240 ns），`tb_cpu_mmio` PASS（120 ns）。默认 v1.0 的原生回归由团队 `sim/run_all.ps1` 覆盖。
+> 2026-12-22 在 Vivado 2018.3 命令行实测：`tb_mmio`、`tb_cpu_mmio` 均 PASS，并已纳入 `sim/run_all.ps1` 的 14 个单元 TB。
 
 > 注意：普通 PowerShell 里如果没有把 Vivado 加入 PATH，会提示  
 > `xvlog : The term 'xvlog' is not recognized`。这时用 Vivado GUI 运行更方便：  
@@ -100,8 +111,8 @@ xsim tb_cpu_mmio_sim -runall
 
 ## 6. 兼容性与合并注意
 
-- 这个版本是**可选扩展**。如果主分支必须保持 v1.0 的 5 个顶层端口，应只把 `mmio` 作为内部观察点，或把这个改动保留在独立分支，不要直接合入 v1.0；
-- 如果决定合入，需同时把接口文档版本从 v1.0 更新到 v1.1，并在所有例化 `cpu` 的位置检查新端口；
+- 当前 main 已合入本扩展，并采用“**v1.0 必做基线 + 可选 v1.1 MMIO 扩展**”的口径：v1.0 文档仍为必做契约，本文件是可选扩展说明，不把 v1.0 改写为新的必做要求；
+- `cpu` 顶层当前有 6 个端口（新增 `mmio_out[31:0]`）；所有例化 `cpu` 的 TB/顶层需连接 `mmio_out`；
 - 当前改动未修改原 v1.0 的 `exp_*.vh`、程序或 `program/expected_results.md`；
 - 该寄存器是 write-only；若需要 `lw` 读回，需要另加 `mem_rdata` 的 MMIO 读选择逻辑，属于下一层扩展。
 

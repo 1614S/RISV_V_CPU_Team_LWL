@@ -44,6 +44,7 @@ SUMMARY prog=smoke_sw_lw steps=5 errors=0 result=PASS
 CYCLES=5
 STATE PC 00000010
 STATE CYCLES 5
+STATE MMIO 00000000
 STATE REG 00 00000000
 STATE REG 01 00000000
 STATE REG 02 00000000
@@ -80,6 +81,6 @@ STATE DMEM 00000100 0000002a
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 160 ns : File "sim/tb_cpu.v" Line 331
+$finish called at time : 160 ns : File "sim/tb_cpu.v" Line 332
 ## quit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:25:06 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 16:52:15 2026...

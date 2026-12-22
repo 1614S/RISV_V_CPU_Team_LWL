@@ -1,6 +1,6 @@
-﻿# waveforms 使用说明
+# waveforms 使用说明
 
-本目录是归档的波形：7 个 `.wdb`（Vivado 波形数据库）+ 7 个同名 `.wcfg`（波形配置，已配好 27 根关键信号）。
+本目录是归档的波形：9 个 `.wdb`（Vivado 波形数据库）+ 9 个同名 `.wcfg`（波形配置），另有 2 个 `.vcd`（MMIO TB 的 VCD，供截图重渲染）。其中 v1.0 的 7 个配置配了 27 根关键信号；新增的可选 MMIO 配置为 `tb_mmio`（6 根）和 `tb_cpu_mmio`（15 根）。
 
 ## 打开方式
 
@@ -35,6 +35,10 @@ Set-Location "报告目录\report\仿真结果\waveforms"
 | `full56.wdb` | 第二套全程序 | 57 | 1200 ns |
 | `adv.wdb` | 对抗用例 | 23 | 520 ns |
 | `tb_cpu_mem_branch.wdb` | #6 定向联调 | 17 | 371 ns |
+| `tb_mmio.wdb` | 可选 MMIO 单元测试（写 0x400 / 0x100 / 0x404、复位、we=0） | — | 280 ns |
+| `tb_cpu_mmio.wdb` | 可选 MMIO 整机定向测试（`smoke_mmio.hex`） | 8 | 220 ns |
+
+另归档 `tb_mmio.vcd`、`tb_cpu_mmio.vcd`（由 TB_DUMP_VCD 生成的 VCD，10/11 截图由 VCD 渲染）。
 
 ## wcfg 里配了哪些信号（27 根）
 
@@ -47,12 +51,19 @@ Set-Location "报告目录\report\仿真结果\waveforms"
 
 ## wdb 里的数据
 
-这 7 个 wdb 是在 dd_wave 27 个信号之后跑出来的，波形数据完整。
+这 9 个 wdb 是在 add_wave 27 个信号之后跑出来的，波形数据完整。
 
-采集方式见 sim/waves_tb_cpu.tcl：
+采集方式见：
 
-    xsim <snapshot> -tclbatch sim/waves_tb_cpu.tcl -wdb <out.wdb>
+- `sim/waves_tb_cpu.tcl` / `sim/waves_tb_cpu_mem_branch.tcl`（v1.0 整机配置；`sim/run_all.ps1` 自动生成）
+- `sim/waves_tb_mmio.tcl`（`tb_mmio`）
+- `sim/waves_tb_cpu_mmio.tcl`（`tb_cpu_mmio`）
 
-sim/run_all.ps1 已经自动这样做（不再用 -runall，因为那样生成的 wdb 只有信号定义、没有数据）。
+命令形如：
+
+    xsim <snapshot> -tclbatch sim/waves_tb_mmio.tcl -wdb <out.wdb>
+
+两个 MMIO TB 的 VCD 可用 `-d TB_DUMP_VCD` 生成；对应的 VCD 渲染截图见
+`../波形截图/10_tb_mmio.jpg`、`11_tb_cpu_mmio.jpg`，渲染脚本为 `tools/render_vcd_waveform.py`。
 
 波形截图与讲解见 [../波形截图说明.md](../波形截图说明.md)。

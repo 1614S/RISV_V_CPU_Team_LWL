@@ -7,6 +7,7 @@ Both logs use the format agreed in docs/TB_CONTRACT.md:
     CYCLES=30
     STATE PC 00000084
     STATE CYCLES 30
+    STATE MMIO 0000002A
     STATE REG 00 00000000
     STATE REG 01 0000006C
     ...
@@ -20,8 +21,9 @@ Usage:
     python tools/compare_final.py sim/logs/full.log model_final.log
 
 The model only has to print the same STATE PC / STATE REG / STATE DMEM /
-STATE CYCLES / STATE END lines.  Logs may be UTF-8 or UTF-16 (with or without
-BOM): PowerShell `xsim ... *> log` writes UTF-16LE, so the reader auto-detects.
+STATE CYCLES / STATE MMIO / STATE END lines.  Logs may be UTF-8 or UTF-16
+(with or without BOM): PowerShell `xsim ... *> log` writes UTF-16LE, so the
+reader auto-detects.
 Exit code 0 = identical, 1 = mismatch.
 
 This is the "second layer" checker: TB does the per-cycle checks and prints
@@ -37,6 +39,7 @@ from pathlib import Path
 
 PC_RE = re.compile(r"^STATE PC ([0-9a-fA-F]{8})\s*$", re.M)
 CYCLES_RE = re.compile(r"^STATE CYCLES (\d+)\s*$", re.M)
+MMIO_RE = re.compile(r"^STATE MMIO ([0-9a-fA-F]{8})\s*$", re.M)
 REG_RE = re.compile(r"^STATE REG ([0-9a-fA-F]{2}) ([0-9a-fA-F]{8})\s*$", re.M)
 DMEM_RE = re.compile(r"^STATE DMEM ([0-9a-fA-F]{8}) ([0-9a-fA-F]{8})\s*$", re.M)
 END_RE = re.compile(r"^STATE END\s*$", re.M)
@@ -96,10 +99,13 @@ def parse(path: str) -> dict:
     for addr, val in DMEM_RE.findall(text):
         dmem[int(addr, 16)] = int(val, 16)
 
+    mmio_match = MMIO_RE.search(text)
+
     return {
         "path": path,
         "pc": int(pc_match.group(1), 16) if pc_match else None,
         "cycles": int(cycles_match.group(1)) if cycles_match else None,
+        "mmio": int(mmio_match.group(1), 16) if mmio_match else None,
         "regs": regs,
         "dmem": dmem,
         "pass": any(line.strip() == "PASS" for line in text.splitlines()),
@@ -127,6 +133,11 @@ def main() -> int:
     elif tb["pc"] != model["pc"]:
         bad("STATE PC", f"0x{model['pc']:08X}", f"0x{tb['pc']:08X}")
 
+    if tb["mmio"] is None or model["mmio"] is None:
+        bad("STATE MMIO", "present in both", "missing")
+    elif tb["mmio"] != model["mmio"]:
+        bad("STATE MMIO", f"0x{model['mmio']:08X}", f"0x{tb['mmio']:08X}")
+
     for i in range(32):
         if i not in tb["regs"]:
             bad(f"x{i}", "present in TB", "missing")
@@ -150,13 +161,15 @@ def main() -> int:
     if len(problems) > 20:
         print(f"... and {len(problems) - 20} more mismatches")
 
-    print(f"TB    : {tb['path']}  regs={len(tb['regs'])} dmem={len(tb['dmem'])}")
-    print(f"MODEL : {model['path']}  regs={len(model['regs'])} dmem={len(model['dmem'])}")
+    print(f"TB    : {tb['path']}  regs={len(tb['regs'])} dmem={len(tb['dmem'])} mmio=0x{tb['mmio']:08X}" if tb['mmio'] is not None else
+          f"TB    : {tb['path']}  regs={len(tb['regs'])} dmem={len(tb['dmem'])} mmio=missing")
+    print(f"MODEL : {model['path']}  regs={len(model['regs'])} dmem={len(model['dmem'])} mmio=0x{model['mmio']:08X}" if model['mmio'] is not None else
+          f"MODEL : {model['path']}  regs={len(model['regs'])} dmem={len(model['dmem'])} mmio=missing")
 
     if problems:
         print(f"RESULT: FAIL ({len(problems)} mismatches)")
         return 1
-    print(f"RESULT: PASS (pc, 32 regs, {len(tb['dmem'])} dmem words)")
+    print(f"RESULT: PASS (pc, 32 regs, {len(tb['dmem'])} dmem words, mmio)")
     return 0
 
 

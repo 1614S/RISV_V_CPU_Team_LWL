@@ -13,11 +13,12 @@
 | `smoke_addi.hex` | addi 冒烟程序，3 steps，final PC=`0x08` |
 | `smoke_swlw.hex` | sw/lw 冒烟程序，5 steps，final PC=`0x10` |
 | `smoke_branch.hex` | 分支/jal 冒烟程序，7 steps，final PC=`0x20` |
+| `smoke_mmio.asm` / `smoke_mmio.hex` | 可选 MMIO 扩展冒烟程序（9 条静态 / 8 条动态 + 停机），final PC=`0x20`；检查 `sw 0x400`、`lw 0x400` 和 DMEM 侧效应 |
 | `tb_cpu_mem_branch.hex` | #6 定向联调程序，17 steps，final PC=`0x4C` |
 | `full56.hex` | 第二套全程序（验证组），57 steps，final PC=`0x80` |
 | `adversarial.hex` | 对抗性用例（验证组），23 steps，final PC=`0x64` |
 
-`tools/build_test_program.py` 只生成/重生成全程序三件套（`test_program.hex`、`expected_results.md`、`coverage_matrix.md`），只依赖 Python 标准库。`smoke_*.hex` 由 `tools/ref_model.py` 按内置冒烟用例重生成并核对；`tb_cpu_mem_branch.hex` 是 #6 定向 TB 的配套程序，不由前两个脚本生成。`full56.hex`、`adversarial.hex` 由验证组提供，配套期望向量 `sim/exp_full56.vh`、`sim/exp_adversarial.vh`。
+`tools/build_test_program.py` 只生成/重生成全程序三件套（`test_program.hex`、`expected_results.md`、`coverage_matrix.md`），只依赖 Python 标准库。`smoke_*.hex` 由 `tools/ref_model.py` 按内置冒烟用例重生成并核对；可选扩展的 `smoke_mmio.asm/.hex` 由 `ref_model/riscv_ref.py asm` 生成（并可用 `run`/`compare` 复核）。`tb_cpu_mem_branch.hex` 是 #6 定向 TB 的配套程序，不由前两个脚本生成。`full56.hex`、`adversarial.hex` 由验证组提供，配套期望向量 `sim/exp_full56.vh`、`sim/exp_adversarial.vh`。
 
 ## 2. 接入方式
 
@@ -86,7 +87,8 @@ python ref_model\gen_exp_vh.py program\adversarial.hex -o sim\exp_adversarial.vh
 | `smoke_branch.hex` | `sim/tb_cpu.v` + `-d PROG_BRANCH` | 7 | PC=`0x20` | 分支/jal 冒烟，配套 `sim/exp_branch.vh` |
 | `tb_cpu_mem_branch.hex` | `sim/tb_cpu_mem_branch.v` | 17 | PC=`0x4C` | #6 定向：sw/lw、beq/bne 跳与不跳、jal 正/负偏移、停机 |
 | `full56.hex` | `sim/tb_cpu.v` + `-d PROG_FULL56` | 57 | PC=`0x80` | 第二套全程序（验证组）：后向分支循环；配套 `sim/exp_full56.vh` |
-| `adversarial.hex` | `sim/tb_cpu.v` + `-d PROG_ADV` | 23 | PC=`0x64` | 对抗用例（验证组）：x0、同址读写、未对齐/越界、jal 负偏移；配套 `sim/exp_adversarial.vh` |
+| `smoke_mmio.hex` | `sim/tb_cpu_mmio.v` | 8 | PC=`0x20` | 可选 MMIO 扩展：`sw 0x400`、`lw 0x400`、DMEM 侧效应；`mmio_out=0x2A` |
+| `adversarial.hex` | `sim/tb_cpu.v` + `-d PROG_ADV` | 23 | PC=`0x64` | 对抗用例（验证组）：x0、同址读写、未对齐/越界、jal 负偏移；其中 `sw/lw 0x400` 也进入 MMIO 第二层（`mmio_out=0x2A`）；配套 `sim/exp_adversarial.vh` |
 
 这些辅助 HEX 不是 v1.0 全程序冻结三件套的一部分。修改辅助程序时，应同步对应 TB/`exp_*.vh` 并重跑相关测试；全程序 `test_program.hex`、`expected_results.md`、`coverage_matrix.md` 仍按 `report/设计说明/08_全程序测试与验证.md` 第 7 节变更规则处理。
 
