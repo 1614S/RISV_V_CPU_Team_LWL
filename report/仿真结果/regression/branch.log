@@ -79,6 +79,6 @@ STATE REG 1f 00000000
 STATE END
 RESULT: PASS
 PASS
-$finish called at time : 200 ns : File "E:/ʵ�鱨��/����/����ҵ/�������ҵharness/_upstream/riscv-cpu/sim/tb_cpu.v" Line 329
+$finish called at time : 200 ns : File "sim/tb_cpu.v" Line 329
 ## quit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 22:19:12 2026...
