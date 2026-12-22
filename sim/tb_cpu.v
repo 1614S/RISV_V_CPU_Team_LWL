@@ -17,7 +17,7 @@
 //  Then it dumps the final state for the verification group's independent
 //  Python ISA model (see docs/TB_CONTRACT.md):
 //    CYCLES=<n>
-//    STATE PC / STATE CYCLES / STATE REG / STATE DMEM / STATE END
+//    STATE PC / STATE CYCLES / STATE MMIO / STATE REG / STATE DMEM / STATE END
 //    PASS
 //  Failure uses $fatal(1, ...) so the simulator exit code is non-zero.
 //
@@ -314,6 +314,7 @@ module tb_cpu;
     $display("STATE PC %08h", pc);
 `endif
     $display("STATE CYCLES %0d", N_STEPS);
+    $display("STATE MMIO %08h", mmio_out);
 `ifndef TB_NO_INTERNAL
     for (fi = 0; fi < 32; fi = fi + 1) begin
       ridx = fi;

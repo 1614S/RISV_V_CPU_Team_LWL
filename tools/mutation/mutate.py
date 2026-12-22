@@ -24,6 +24,7 @@
 """
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -118,6 +119,20 @@ MUTATIONS = [
          replace="assign rdata = (re && in_range)", note="未对齐读不再返回 0（全程序无未对齐 → 存活；对抗测试有 → 杀）"),
     dict(id="B2", module="dmem.v", find="if (we && in_range && aligned)",
          replace="if (we && in_range)", note="未对齐写不再忽略（全程序无未对齐 → 存活；对抗测试有 → 杀）"),
+
+    # ---- 第三轮：可选 MMIO 扩展（2026-12-22）----
+    dict(id="M1", module="mmio.v", find="localparam [31:0] MMIO_ADDR = 32'h0000_0400;",
+         replace="localparam [31:0] MMIO_ADDR = 32'h0000_0404;", note="MMIO 地址比较错成 0x404"),
+    dict(id="M2", module="mmio.v", find="localparam [31:0] MMIO_ADDR = 32'h0000_0400;",
+         replace="localparam [31:0] MMIO_ADDR = 32'h0000_03FC;", note="MMIO 地址比较错成 0x3FC"),
+    dict(id="M3", module="mmio.v", find="out <= 32'b0;",
+         replace="out <= 32'hFFFF_FFFF;", note="同步复位不清零"),
+    dict(id="M4", module="mmio.v", find="else if (we && addr == MMIO_ADDR)",
+         replace="else if (!we && addr == MMIO_ADDR)", note="MMIO 写使能条件取反"),
+    dict(id="M5", module="mmio.v", find="out <= wdata;",
+         replace="out <= addr;", note="MMIO 写入值取成地址"),
+    dict(id="M6", module="mmio.v", find="else if (we && addr == MMIO_ADDR)",
+         replace="else if (addr == MMIO_ADDR)", note="MMIO 写忽略 we 条件"),
 ]
 
 
@@ -134,9 +149,31 @@ def run(exe, args, cwd, log):
     return p.returncode
 
 
-def run_one(rtl_rel, macro, log_base):
-    """在指定 RTL（相对路径列表）上跑一个配置，返回 (verdict, logtext)。"""
-    xvlog_args = rtl_rel + ["sim/tb_cpu.v"]
+def find_vivado_bin(explicit: str = "") -> Path:
+    """Find the Vivado bin directory without relying on one machine's path."""
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit))
+    if os.environ.get("VIVADO_BIN"):
+        candidates.append(Path(os.environ["VIVADO_BIN"]))
+    if os.environ.get("XILINX_VIVADO"):
+        candidates.append(Path(os.environ["XILINX_VIVADO"]) / "bin")
+    found = shutil.which("xvlog.bat") or shutil.which("xvlog")
+    if found:
+        candidates.append(Path(found).parent)
+    candidates += [
+        Path(r"D:\programfiles\Vivado\Vivado\2020.2\bin"),
+        Path(r"E:\vivado\Vivado\2018.3\bin"),
+    ]
+    for c in candidates:
+        if (c / "xvlog.bat").exists() or (c / "xvlog").exists():
+            return c
+    return candidates[0] if candidates else Path(".")
+
+
+def run_one(rtl_rel, macro, log_base, tb_file="sim/tb_cpu.v", top="tb_cpu"):
+    """在指定 RTL（相对路径列表）上跑一个 TB，返回 (verdict, logtext)。"""
+    xvlog_args = rtl_rel + [tb_file]
     if macro:
         xvlog_args = ["-d", macro] + xvlog_args
     rc = run(VIVADO_BIN / "xvlog.bat", xvlog_args, ROOT, log_base + ".xvlog.log")
@@ -144,7 +181,7 @@ def run_one(rtl_rel, macro, log_base):
         return "COMPILE-KILLED", log_text(log_base + ".xvlog.log")
 
     rc = run(VIVADO_BIN / "xelab.bat",
-             ["--timescale", "1ns/1ps", "-debug", "typical", "tb_cpu", "-s", "tb_mut"],
+             ["--timescale", "1ns/1ps", "-debug", "typical", top, "-s", "tb_mut"],
              ROOT, log_base + ".xelab.log")
     if rc != 0:
         return "ELAB-KILLED", log_text(log_base + ".xelab.log")
@@ -159,10 +196,17 @@ def run_one(rtl_rel, macro, log_base):
 
 
 def main():
+    global VIVADO_BIN
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="", help="逗号分隔的变异 ID，如 A1,A2")
     ap.add_argument("--limit", type=int, default=0, help="最多跑前 N 个")
+    ap.add_argument("--vivado-bin", default="", help="Vivado bin 目录；默认用 VIVADO_BIN 环境变量或自动探测")
     args = ap.parse_args()
+
+    VIVADO_BIN = find_vivado_bin(args.vivado_bin)
+    if not ((VIVADO_BIN / "xvlog.bat").exists() or (VIVADO_BIN / "xvlog").exists()):
+        print(f"ERROR: 找不到 xvlog/xvlog.bat，Vivado bin = {VIVADO_BIN}")
+        return 2
 
     only = {s.strip() for s in args.only.split(",") if s.strip()}
     muts = [m for m in MUTATIONS if (not only or m["id"] in only)]
@@ -196,18 +240,26 @@ def main():
         rtl_rel = [f"tools/mutation/_scratch/rtl/{f.name}"
                    for f in sorted((SCRATCH / "rtl").glob("*.v"))]
 
-        # 3) 主杀：全程序；存活则再跑其它配置找杀手
+        # 3) 找杀手：普通模块先跑全程序，再试冒烟/对抗；MMIO 模块跑专用 MMIO TB
         base = str(OUT / mid)
-        verdict, text = run_one(rtl_rel, None, base)
-        killer = "full"
-        if verdict == "SURVIVED":
-            for name, macro in CONFIGS[1:]:
-                verdict2, text2 = run_one(rtl_rel, macro, f"{base}.{name}")
-                if verdict2 != "SURVIVED":
-                    verdict, text, killer = verdict2, text2, name
-                    break
-            else:
-                killer = "-"
+        if m["module"] == "mmio.v":
+            candidates = [
+                ("tb_mmio", None, "sim/tb_mmio.v", "tb_mmio"),
+                ("tb_cpu_mmio", None, "sim/tb_cpu_mmio.v", "tb_cpu_mmio"),
+            ]
+        else:
+            candidates = [("full", None, "sim/tb_cpu.v", "tb_cpu")]
+            candidates += [(name, macro, "sim/tb_cpu.v", "tb_cpu")
+                           for name, macro in CONFIGS[1:]]
+        killer = "-"
+        for ci, (name, macro, tb_file, top) in enumerate(candidates):
+            log_base = base if ci == 0 else f"{base}.{name}"
+            verdict, text = run_one(rtl_rel, macro, log_base, tb_file, top)
+            if verdict != "SURVIVED":
+                killer = name
+                break
+        else:
+            killer = "-"
         results.append(dict(m, result=verdict, killer=killer))
         print(f"    -> {verdict}  (killer={killer})", flush=True)
 

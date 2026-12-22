@@ -1,7 +1,9 @@
-﻿# `sim/tb_cpu.v` 输出契约（给 #7 / #5）
+# `sim/tb_cpu.v` 输出契约（给 #7 / #5）
 
 > **v1.1（2026-12-08）**：第 6 节示例数值改为占位符（原示例用的是 `full` 用例的数，对 v1.0 全错）；
 > 新增第 7 节「第二种可接受的输出格式」。
+>
+> **v1.2（2026-12-22）**：STATE 转储新增可选 MMIO 输出 `STATE MMIO`；`ref_model/riscv_ref.py` 已建模 `sw 0x400 → mmio_out`，第二层比对从 v1.2 起检查该行。
 >
 > 本文是**仿真与验证组**给 testbench 作者的接口约定。
 > 文档 3.3 规定 `sim/tb_cpu.v` 的唯一写入者是 **#7**，验证组只做复核与回归；
@@ -70,6 +72,7 @@ CYCLES=56
 ```
 STATE PC 00000080
 STATE CYCLES 56
+STATE MMIO 00000000
 STATE REG 00 00000000
 STATE REG 05 00000100
 ...
@@ -81,6 +84,7 @@ STATE END
 |---|---|
 | `STATE PC` | 停机时的 `pc`，8 位十六进制 |
 | `STATE CYCLES` | 执行过的指令条数 |
+| `STATE MMIO <val>` | 可选 MMIO 输出寄存器 `mmio_out` 的值，8 位十六进制；未写 `0x400` 的程序为 0。**已合入 main 的 TB 必须打** |
 | `STATE REG <idx> <val>` | 寄存器号 **2 位**十六进制（`00`~`1f`），值 8 位十六进制。**32 个全要打**，包括 x0 |
 | `STATE DMEM <addr> <val>` | 非零数据字，字节地址 8 位、值 8 位十六进制。全 0 的不用打 |
 | `STATE END` | 必须有。脚本用它识别日志是否被截断 |
@@ -147,6 +151,7 @@ TB：结构不变量自检  +  把最终状态原样 dump 出来（STATE 行）
 CYCLES=NN
 STATE PC 000000XX
 STATE CYCLES NN
+STATE MMIO XXXXXXXX
 STATE REG 00 00000000
 STATE REG 01 XXXXXXXX
 ...

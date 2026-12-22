@@ -54,6 +54,13 @@ module tb_mmio;
         end
     endtask
 
+`ifdef TB_DUMP_VCD
+    initial begin
+        $dumpfile("tb_mmio.vcd");
+        $dumpvars(0, tb_mmio);
+    end
+`endif
+
     initial begin
         errors = 0;
         rst    = 1'b1;
@@ -82,6 +89,17 @@ module tb_mmio;
         // A nearby but different address is ignored.
         write_word(32'h0000_0404, 32'h1234_5678);
         check32("ignore_0x404", 32'hCAFE_BABE, out);
+
+        // Address 0x400 without write-enable must also be ignored (we gating).
+        @(negedge clk);
+        we    = 1'b0;
+        addr  = 32'h0000_0400;
+        wdata = 32'h1111_1111;
+        @(posedge clk);
+        @(negedge clk);
+        check32("ignore_we0", 32'hCAFE_BABE, out);
+        addr  = 32'b0;
+        wdata = 32'b0;
 
         // Synchronous reset clears the output.
         @(negedge clk);

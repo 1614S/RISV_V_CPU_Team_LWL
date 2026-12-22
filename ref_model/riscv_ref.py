@@ -47,6 +47,7 @@ MASK32 = 0xFFFFFFFF
 MEM_WORDS = 256           # IMEM / DMEM 各 256 字
 MEM_BYTES = MEM_WORDS * 4  # 0x000 ~ 0x3FF
 HALT_WORD = 0x0000006F     # jal x0, 0
+MMIO_ADDR = 0x00000400     # 可选 MMIO 输出寄存器（接口 v1.1 草案，只写）
 CODE_LIMIT = 0x100         # 约定代码区 0x000~0x0FF（64 条）
 DATA_BASE = 0x100          # 约定数据区 0x100~0x3FF
 
@@ -471,6 +472,7 @@ class Result:
     words: list[int] = field(default_factory=list)
     x: list[int] = field(default_factory=lambda: [0] * 32)
     dmem: list[int] = field(default_factory=lambda: [0] * MEM_WORDS)
+    mmio_out: int = 0
     final_pc: int = 0
     cycles: int = 0
     halted: bool = False
@@ -486,6 +488,7 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
     res = Result(case=case, hex_path=hex_path, words=words[:])
     x = res.x
     dmem = res.dmem
+    mmio_out = 0
     pc = 0
     cycle = 0
 
@@ -532,7 +535,10 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
         mem_rdata = 0
         if d.kind == "lw":
             addr = alu
-            if addr < MEM_BYTES and (addr & 3) == 0:
+            if addr == MMIO_ADDR:
+                # MMIO 输出寄存器是只写的；从 0x400 读回 0。
+                mem_rdata = 0
+            elif addr < MEM_BYTES and (addr & 3) == 0:
                 mem_rdata = dmem[addr >> 2]
             else:
                 res.warnings.append(
@@ -540,7 +546,10 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
                 )
         if d.kind == "sw":
             addr = alu
-            if addr < MEM_BYTES and (addr & 3) == 0:
+            if addr == MMIO_ADDR:
+                # 可选 MMIO 扩展：写 0x400 只更新 mmio_out，不写 DMEM。
+                mmio_out = u32(b_rs2)
+            elif addr < MEM_BYTES and (addr & 3) == 0:
                 dmem[addr >> 2] = u32(b_rs2)
             else:
                 res.warnings.append(
@@ -575,6 +584,7 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
 
     res.cycles = cycle
     res.final_pc = pc
+    res.mmio_out = mmio_out
 
     if not res.halted and res.illegal_at is None:
         res.warnings.append(f"达到 MAX_CYCLES={max_cycles} 仍未停机")
@@ -589,6 +599,7 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
 #
 #   STATE PC     00000080
 #   STATE CYCLES 56
+#   STATE MMIO   0000002a          (可选 MMIO 输出寄存器，写 0x400 后更新)
 #   STATE REG    05 00000100        (寄存器号 2 位 hex，值 8 位 hex)
 #   STATE DMEM   00000100 00000037  (字节地址，字值)
 #   STATE END
@@ -597,7 +608,8 @@ def simulate(words: list[int], max_cycles: int = 4096, case: str = "", hex_path:
 
 def state_lines(res: Result) -> list[str]:
     out = [f"STATE PC {res.final_pc:08x}",
-           f"STATE CYCLES {res.cycles}"]
+           f"STATE CYCLES {res.cycles}",
+           f"STATE MMIO {res.mmio_out:08x}"]
     for i in range(32):
         out.append(f"STATE REG {i:02x} {res.x[i]:08x}")
     for addr, v in res.dmem_nonzero():
@@ -610,6 +622,7 @@ def state_lines(res: Result) -> list[str]:
 class State:
     pc: Optional[int] = None
     cycles: Optional[int] = None
+    mmio: Optional[int] = None
     regs: dict[int, int] = field(default_factory=dict)
     dmem: dict[int, int] = field(default_factory=dict)
     ended: bool = False
@@ -630,6 +643,8 @@ def parse_state_text(text: str) -> State:
                 st.pc = int(parts[2], 16)
             elif kind == "CYCLES" and len(parts) >= 3:
                 st.cycles = int(parts[2], 10)
+            elif kind == "MMIO" and len(parts) >= 3:
+                st.mmio = int(parts[2], 16)
             elif kind == "REG" and len(parts) >= 4:
                 st.regs[int(parts[2], 16)] = int(parts[3], 16)
             elif kind == "DMEM" and len(parts) >= 4:
@@ -670,6 +685,11 @@ def cmd_compare(args) -> int:
     elif act.pc != exp.final_pc:
         diffs.append(f"PC       exp=0x{exp.final_pc:08X}  act=0x{act.pc:08X}")
 
+    if act.mmio is None:
+        diffs.append("日志里没有 STATE MMIO")
+    elif (act.mmio & MASK32) != exp.mmio_out:
+        diffs.append(f"MMIO_OUT exp=0x{exp.mmio_out:08X}  act=0x{act.mmio:08X}")
+
     for i in range(32):
         if i not in act.regs:
             diffs.append(f"x{i:<2}      缺失（TB 未打印）")
@@ -696,7 +716,7 @@ def cmd_compare(args) -> int:
         return 1
 
     print(f"COMPARE PASS  {os.path.basename(args.hex)}  "
-          f"32 个寄存器 / {len(exp_mem)} 个非零 DMEM 字 / PC=0x{exp.final_pc:08X} 全部一致")
+          f"32 个寄存器 / {len(exp_mem)} 个非零 DMEM 字 / MMIO_OUT=0x{exp.mmio_out:08X} / PC=0x{exp.final_pc:08X} 全部一致")
     return 0
 
 
