@@ -8,6 +8,8 @@
       A. 整机回归：tb_cpu.v 的 6 套配置（full / addi / swlw / branch / full56 / adv）
          双层判定：第一层 TB 逐拍自检；第二层 ref_model/riscv_ref.py 从 STATE 转储独立复算终态
       B. 单元 TB：sim/ 下其余 14 个 TB（11 个模块级 + tb_cpu_mem_branch + tb_mmio + tb_cpu_mmio）
+         注：tb_cpu_state.v / tb_dmem_random.v 是随机差分测试的配套 TB，分别由 tools/random_diff.py、
+         sim/run_dmem_random.ps1 使用，不计入这 14 个单元 TB。
       C. 检查工具：tools/ 里 4 个检查脚本（ref_model / check_reproducibility / check_vectors / structure_check）
 
     完整运行时自动生成 report/验收清单.md（commit / 环境 / 结果 / 覆盖摘要 / 已知限制 / 复现命令）。
@@ -186,8 +188,12 @@ try {
         Write-Host ''
         Write-Host '==== 单元 TB（sim/ 下其余 14 个）====' -ForegroundColor Cyan
         $simDir  = Join-Path $ProjectRoot 'sim'
+        $excludedUnitTbs = @('tb_cpu_state.v', 'tb_dmem_random.v')
         $unitTbs = @(Get-ChildItem -LiteralPath $simDir -Filter 'tb_*.v' -File | Sort-Object Name |
-                     Where-Object { $_.Name -ne [System.IO.Path]::GetFileName($TbFile) })
+                     Where-Object {
+                         ($_.Name -ne [System.IO.Path]::GetFileName($TbFile)) -and
+                         ($excludedUnitTbs -notcontains $_.Name)
+                     })
         if ($unitTbs.Count -eq 0) {
             Write-Host '  NOTE: 没有其他 TB' -ForegroundColor Yellow
         } else {
@@ -390,6 +396,7 @@ if ($fullRun) {
     $md.Add('- 复位中途撤销 / 异步行为不适用（接口规定同步复位）')
     $md.Add('- 两套模型 `STATE CYCLES` 口径差 1（TB 含停机拍 = 31，参考模型 = 30）；第二层比对已排除该行')
     $md.Add('- 可选 MMIO 扩展（接口 v1.1 草案）目前只有 `tb_mmio.v` / `tb_cpu_mmio.v` 的定向检查，独立参考模型尚未对 `mmio_out` 建模')
+    $md.Add('- 单元 TB 14 个不含随机差分配套 TB（`tb_cpu_state.v` / `tb_dmem_random.v`）；随机测试分别由 `tools/random_diff.py` / `sim/run_dmem_random.ps1` 运行')
     $md.Add('')
     $md.Add('## 6. 复现命令')
     $md.Add('')
