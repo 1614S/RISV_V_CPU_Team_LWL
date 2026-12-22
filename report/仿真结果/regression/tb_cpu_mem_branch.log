@@ -1,22 +1,22 @@
-#-----------------------------------------------------------
+ï»¿#-----------------------------------------------------------
 # xsim v2018.3 (64-bit)
 # SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
 # IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
 # Start of session at: Tue Dec 15 14:57:29 2026
 # Process ID: 41948
-# Current directory: E:/ÊµÑé±¨¸æ/Êýµç/´ó×÷Òµ/Êýµç´ó×÷Òµharness/_upstream/riscv-cpu
-# Command line: xsim.exe -log report/·ÂÕæ½á¹û/regression/tb_cpu_mem_branch.log -mode tcl -source {xsim.dir/tb_cmb_sim/xsim_script.tcl}
-# Log file: E:/ÊµÑé±¨¸æ/Êýµç/´ó×÷Òµ/Êýµç´ó×÷Òµharness/_upstream/riscv-cpu/report/·ÂÕæ½á¹û/regression/tb_cpu_mem_branch.log
-# Journal file: E:/ÊµÑé±¨¸æ/Êýµç/´ó×÷Òµ/Êýµç´ó×÷Òµharness/_upstream/riscv-cpu\xsim.jou
+# Current directory: .
+# Command line: xsim.exe -log report/ä»¿çœŸç»“æžœ/regression/tb_cpu_mem_branch.log -mode tcl -source {xsim.dir/tb_cmb_sim/xsim_script.tcl}
+# Log file: report/ä»¿çœŸç»“æžœ/regression/tb_cpu_mem_branch.log
+# Journal file: xsim.jou
 #-----------------------------------------------------------
 source xsim.dir/tb_cmb_sim/xsim_script.tcl
-# xsim {tb_cmb_sim} -wdb {report/·ÂÕæ½á¹û/waveforms/tb_cpu_mem_branch.wdb} -autoloadwcfg -runall
+# xsim {tb_cmb_sim} -wdb {report/ä»¿çœŸç»“æžœ/waveforms/tb_cpu_mem_branch.wdb} -autoloadwcfg -runall
 Vivado Simulator 2018.3
 Time resolution is 1 ps
 run -all
 SUMMARY prog=tb_cpu_mem_branch steps=17 errors=0 result=PASS
 RESULT: PASS
 PASS
-$finish called at time : 371 ns : File "E:/ÊµÑé±¨¸æ/Êýµç/´ó×÷Òµ/Êýµç´ó×÷Òµharness/_upstream/riscv-cpu/sim/tb_cpu_mem_branch.v" Line 294
+$finish called at time : 371 ns : File "sim/tb_cpu_mem_branch.v" Line 294
 exit
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 14:57:32 2026...

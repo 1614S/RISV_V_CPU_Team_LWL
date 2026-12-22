@@ -290,6 +290,12 @@ finally {
     Remove-Item -Recurse -Force (Join-Path $ProjectRoot '.Xil') -ErrorAction SilentlyContinue
 }
 
+# 回归日志脱敏：把本机绝对路径改成仓库相对路径，避免中文路径被 xsim 写成乱码
+$logSanitizer = Join-Path $ProjectRoot 'tools\normalize_log_paths.py'
+if ((Test-Path -LiteralPath $logSanitizer) -and (Get-Command $PythonExe -ErrorAction SilentlyContinue)) {
+    & $PythonExe $logSanitizer 2>&1 | Out-Null
+}
+
 Write-Host ''
 Write-Host '==== 汇总 ====' -ForegroundColor Cyan
 $results | Format-Table -AutoSize -Property Tag, Verdict, Steps, Errors, Ref, Note | Out-String | Write-Host

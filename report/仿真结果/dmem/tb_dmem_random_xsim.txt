@@ -1,0 +1,38 @@
+﻿INFO: [VRFC 10-2263] Analyzing Verilog file "D:/RISC_V_CPU/sim/build_dmem_random/dmem.v" into library work
+INFO: [VRFC 10-311] analyzing module dmem
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/RISC_V_CPU/sim/build_dmem_random/tb_dmem_random.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_dmem_random
+Vivado Simulator v2026.1
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: D:/Vivado/Vivado_Installer/2026.1/Vivado/bin/unwrapped/win64.o/xelab.exe tb_dmem_random -s dmem_rand_sim --timescale 1ns/1ps 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.dmem
+Compiling module work.tb_dmem_random
+Built simulation snapshot dmem_rand_sim
+
+****** xsim v2026.1 (64-bit)
+  **** SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+  **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+  **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+  **** Start of session at: Tue Dec 22 15:13:01 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/dmem_rand_sim/xsim_script.tcl
+# xsim {dmem_rand_sim} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+RANDOM seed=20261215 operations=10000 checks=2580000 errors=0
+COUNT valid=7544 unaligned=1245 out_of_range=1211
+COUNT read_only=3771 write_only=3766 simultaneous=1261 idle=1202
+RESULT: PASS
+$finish called at time : 200011 ns : File "D:/RISC_V_CPU/sim/build_dmem_random/tb_dmem_random.v" Line 111
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 15:13:03 2026...
