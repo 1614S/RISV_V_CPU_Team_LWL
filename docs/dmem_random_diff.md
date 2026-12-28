@@ -2,7 +2,7 @@
 
 ## 提取范围
 
-本文介绍从 dmem.zip 提取的随机差分测试。全地址与变异测试使用独立的 [tb_dmem_full.v](../sim/tb_dmem_full.v)，运行方法见 [tools/dmem/README.md](../tools/dmem/README.md)。
+本文介绍从 dmem.zip 提取的随机差分测试。全地址与变异测试使用独立的 [tb_dmem_full.v](../sim/tb_dmem_full.v)，运行方法见 [DMEM 全地址与变异测试](../tools/mutation/README.md#dmem-全地址与变异测试)。
 
 **主代码只有 `sim/tb_dmem_random.v` 一个文件。**
 

@@ -24,4 +24,4 @@
 | [全地址读写](../仿真结果/dmem/full.txt) | 256 个字全部读写，7,188 次比对无误 |
 | [DMEM 变异测试](../仿真结果/dmem/mutations.csv) | 8 个变异体全部检出 |
 
-[全地址与变异测试运行说明](../../tools/dmem/README.md)
+[全地址与变异测试运行说明](../../tools/mutation/README.md#dmem-全地址与变异测试)

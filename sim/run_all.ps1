@@ -9,7 +9,7 @@
          双层判定：第一层 TB 逐拍自检；第二层 ref_model/riscv_ref.py 从 STATE 转储独立复算终态
       B. 单元 TB：sim/ 下其余 14 个 TB（11 个模块级 + tb_cpu_mem_branch + tb_mmio + tb_cpu_mmio）
          注：tb_cpu_state.v / tb_dmem_random.v 是随机差分测试的配套 TB，分别由 tools/random_diff.py、
-         sim/run_dmem_random.ps1 使用。tb_dmem_full.v 由 tools/dmem/mutation_test.py 单独运行。
+         sim/run_dmem_random.ps1 使用。tb_dmem_full.v 由 tools/mutation/mutation_test.py 单独运行。
       C. 检查工具：tools/ 里 4 个检查脚本（ref_model / check_reproducibility / check_vectors / structure_check）
 
     完整运行时自动生成 report/验收清单.md（commit / 环境 / 结果 / 覆盖摘要 / 已知限制 / 复现命令）。
@@ -396,7 +396,7 @@ if ($fullRun) {
     $md.Add('- 复位中途撤销 / 异步行为不适用（接口规定同步复位）')
     $md.Add('- 两套模型 `STATE CYCLES` 口径差 1（TB 含停机拍 = 31，参考模型 = 30）；第二层比对已排除该行')
     $md.Add('- 可选 MMIO 扩展仍是接口 v1.1 草案：仅支持写 0x400、只写不读（lw 0x400 读回 0），不新增输入端口')
-    $md.Add('- 以下测试单独运行，不计入 14 个单元 TB。整机随机差分用 `tools/random_diff.py`，DMEM 随机差分用 `sim/run_dmem_random.ps1`，DMEM 全地址与变异测试用 `python tools/dmem/mutation_test.py mutation`。')
+    $md.Add('- 以下测试单独运行，不计入 14 个单元 TB。整机随机差分用 `tools/random_diff.py`，DMEM 随机差分用 `sim/run_dmem_random.ps1`，DMEM 全地址与变异测试用 `python tools/mutation/mutation_test.py mutation`。')
     $md.Add('')
     $md.Add('## 6. 复现命令')
     $md.Add('')

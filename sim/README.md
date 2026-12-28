@@ -53,7 +53,7 @@
 |---|---|
 | `tb_cpu_state.v` | 整机随机差分测试的配套 TB，由 `tools/random_diff.py` 驱动，加载 `random_program.hex` 并输出 STATE |
 | `tb_dmem_random.v` | DMEM 随机/差分测试 TB，由 `sim/run_dmem_random.ps1` 运行 |
-| [`tb_dmem_full.v`](tb_dmem_full.v) | DMEM 全地址测试，另用于检出 8 个变异体，见[运行说明](../tools/dmem/README.md) |
+| [`tb_dmem_full.v`](tb_dmem_full.v) | DMEM 全地址测试，另用于检出 8 个变异体，见[运行说明](../tools/mutation/README.md#dmem-全地址与变异测试) |
 
 两项随机差分测试的说明见 [docs/dmem_random_diff.md](../docs/dmem_random_diff.md) 和 [docs/整机随机差分测试_MMIO.md](../docs/整机随机差分测试_MMIO.md)。
 

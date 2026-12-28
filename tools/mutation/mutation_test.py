@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = HERE / 'out'
+OUT = HERE / 'out' / 'dmem'
 RTL = ROOT / 'rtl' / 'dmem.v'
 TOP = 'tb_dmem_full'
 
@@ -91,7 +91,7 @@ def main():
     parser.add_argument('mode', choices=['full', 'mutation'], default='mutation', nargs='?')
     parser.add_argument('--jobs', type=int, choices=[1, 2, 3, 4], default=2)
     args = parser.parse_args()
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     if args.mode == 'mutation':
         (OUT / 'mutations.csv').unlink(missing_ok=True)
     status, lines = simulate('full')
