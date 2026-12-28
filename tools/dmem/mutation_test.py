@@ -48,7 +48,7 @@ def simulate(tag, rtl=None):
             shutil.copyfile(RTL, work / 'dmem.v')
         else:
             (work / 'dmem.v').write_bytes(rtl.encode('utf-8'))
-        shutil.copyfile(HERE / (TOP + '.v'), work / (TOP + '.v'))
+        shutil.copyfile(ROOT / 'sim' / (TOP + '.v'), work / (TOP + '.v'))
         files = ['dmem.v', TOP + '.v']
         commands = [['xvlog'] + files, ['xelab', TOP, '-s', 'snapshot', '-timescale', '1ns/1ps'],
                     ['xsim', 'snapshot', '-runall']]

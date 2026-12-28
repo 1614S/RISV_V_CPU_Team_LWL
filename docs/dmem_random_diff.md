@@ -2,14 +2,14 @@
 
 ## 提取范围
 
-只从 dmem.zip 中提取数据存储器的随机/差分测试，不包含全地址测试、变异测试、偶校验、访存回放、综合对比和其余截图。
+本文介绍从 dmem.zip 提取的随机差分测试。全地址与变异测试使用独立的 [tb_dmem_full.v](../sim/tb_dmem_full.v)，运行方法见 [tools/dmem/README.md](../tools/dmem/README.md)。
 
 **主代码只有 `sim/tb_dmem_random.v` 一个文件。**
 
 | 文件 | 作用 |
 |---|---|
 | `sim/tb_dmem_random.v` | 随机/差分 TB，来自 dmem.zip，未修改；复制到主仓库 `sim/` |
-| `optional/run_dmem_random.ps1` | 可选的一键运行脚本：编译 `rtl/dmem.v` + 该 TB，执行 XSim 并保存日志 |
+| `sim/run_dmem_random.ps1` | 可选的一键运行脚本：编译 `rtl/dmem.v` + 该 TB，执行 XSim 并保存日志 |
 | `report/仿真结果/dmem/random_20261215.txt` | 原版结果摘要 |
 | `report/仿真结果/dmem/tb_dmem_random_20261215_xsim.txt` | 本次在小组 RTL 上实测的 XSim 日志 |
 | `report/仿真结果/dmem/DM-04_随机差分10000次操作.png` | 原版结果截图 |
@@ -38,13 +38,7 @@ RESULT: PASS
 
 ## 运行
 
-在仓库根目录：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File optional\run_dmem_random.ps1
-```
-
-也可以把可选的 `run_dmem_random.ps1` 复制到 `sim\`：
+在仓库根目录运行以下命令。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File sim\run_dmem_random.ps1
@@ -69,5 +63,3 @@ report\仿真结果\dmem\tb_dmem_random_20261215_xsim.txt
 
 - 这是 **dmem 模块级**随机/差分测试，不是之前整机 CPU 的 `tools/random_diff.py`；两者层次不同，可以并存。
 - 该 TB 不依赖 `sim/tb_dmem.v` 的 `RESULT:` 输出，因此不需要修改原有基础 TB。
-- 不包含 dmem 包里的 `mutation_test.py`、`tb_dmem_full.v`、偶校验、回放和综合内容。
-- 若以后合并全部 dmem 加分项，需要单独处理 `mutation_test.py` 对 `tb_dmem.v` 的 `RESULT:` 输出依赖。
