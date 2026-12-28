@@ -3,7 +3,7 @@
 | 测试范围 | 运行脚本 | 结果 |
 | --- | --- | --- |
 | [整机与 MMIO](#整机与-mmio) | [mutate.py](mutate.py) | [35 个变异体的判定记录](report.md) |
-| [DMEM 全地址与变异测试](#dmem-全地址与变异测试) | [mutation_test.py](mutation_test.py) | [全地址检查](../../report/仿真结果/dmem/full.txt) · [8 个变异体的判定记录](../../report/仿真结果/dmem/mutations.csv) |
+| [DMEM 全地址与变异测试](#dmem-全地址与变异测试) | [mutation_test.py](mutation_test.py) | [全地址检查](../../report/仿真结果/regression/tb_dmem_full.txt) · [8 个变异体的判定记录](../../report/仿真结果/regression/dmem_mutations.csv) |
 
 ## 整机与 MMIO
 
@@ -110,4 +110,4 @@ python tools/mutation/mutation_test.py mutation
 
 脚本在临时目录中逐个修改 `dmem.v` 的副本。每次只引入一种故障，使用同一套全地址测试。只有仿真完成全部检查、打印数据不匹配并给出 FAIL，才记为检出。替换位置不符、编译失败或仿真中断都会终止测试。
 
-本次 XSim 结果见 [全地址测试](../../report/仿真结果/dmem/full.txt) 和 [8 个变异体的首条不匹配记录](../../report/仿真结果/dmem/mutations.csv)。这 8 个变异体按 DMEM 模块单独统计。
+本次 XSim 结果见 [全地址测试](../../report/仿真结果/regression/tb_dmem_full.txt) 和 [8 个变异体的首条不匹配记录](../../report/仿真结果/regression/dmem_mutations.csv)。这 8 个变异体按 DMEM 模块单独统计。

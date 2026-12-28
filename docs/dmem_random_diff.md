@@ -10,9 +10,9 @@
 |---|---|
 | `sim/tb_dmem_random.v` | 随机/差分 TB，来自 dmem.zip，未修改；复制到主仓库 `sim/` |
 | `sim/run_dmem_random.ps1` | 可选的一键运行脚本：编译 `rtl/dmem.v` + 该 TB，执行 XSim 并保存日志 |
-| `report/仿真结果/dmem/random_20261215.txt` | 原版结果摘要 |
-| `report/仿真结果/dmem/tb_dmem_random_20261215_xsim.txt` | 本次在小组 RTL 上实测的 XSim 日志 |
-| `report/仿真结果/dmem/DM-04_随机差分10000次操作.png` | 原版结果截图 |
+| `report/仿真结果/regression/dmem_random_20261215.txt` | 原版结果摘要 |
+| `report/仿真结果/regression/tb_dmem_random_20261215_xsim.txt` | 本次在小组 RTL 上实测的 XSim 日志 |
+| `report/仿真结果/波形截图/15_tb_dmem_random.png` | 原版结果截图 |
 | `docs/dmem_random_diff.md` | 本说明 |
 
 **不修改**：`rtl/dmem.v`、`sim/tb_dmem.v`、`docs/RISC_V_CPU_架构与接口定义_v1.0.md`。
@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File sim\run_dmem_random.ps1 `
 日志保存到：
 
 ```text
-report\仿真结果\dmem\tb_dmem_random_20261215_xsim.txt
+report\仿真结果\regression\tb_dmem_random_20261215_xsim.txt
 ```
 
 ## 边界

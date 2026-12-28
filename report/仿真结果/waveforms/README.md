@@ -1,6 +1,6 @@
 # waveforms 使用说明
 
-本目录是归档的波形：9 个 `.wdb`（Vivado 波形数据库）+ 9 个同名 `.wcfg`（波形配置），另有 2 个 `.vcd`（MMIO TB 的 VCD，供截图重渲染）。其中 v1.0 的 7 个配置配了 27 根关键信号；新增的可选 MMIO 配置为 `tb_mmio`（6 根）和 `tb_cpu_mmio`（15 根）。
+本目录归档 10 个 Vivado 波形数据库（`.wdb`）及 10 个同名波形配置（`.wcfg`），另有 2 个用于重绘 MMIO 截图的 `.vcd`。其中 7 组为 v1.0 整机配置，2 组为 MMIO 测试，1 组为 DMEM 单模块测试。
 
 ## 打开方式
 
@@ -37,10 +37,15 @@ Set-Location "报告目录\report\仿真结果\waveforms"
 | `tb_cpu_mem_branch.wdb` | #6 定向联调 | 17 | 371 ns |
 | `tb_mmio.wdb` | 可选 MMIO 单元测试（写 0x400 / 0x100 / 0x404、复位、we=0） | — | 280 ns |
 | `tb_cpu_mmio.wdb` | 可选 MMIO 整机定向测试（`smoke_mmio.hex`） | 8 | 220 ns |
+| [tb_dmem.wdb](tb_dmem.wdb) | DMEM 单模块定向测试（8 组场景、18 项检查） | — | 391 ns |
 
 另归档 `tb_mmio.vcd`、`tb_cpu_mmio.vcd`（由 TB_DUMP_VCD 生成的 VCD，10/11 截图由 VCD 渲染）。
 
-## wcfg 里配了哪些信号（27 根）
+## 各组波形信号
+
+[DMEM 配置](tb_dmem.wcfg)包含 `clk`、`addr`、`we`、`wdata`、`re` 和 `rdata`，光标位于 60 ns，便于查看[写后读波形](../波形截图/12_tb_dmem.png)。MMIO 的 `tb_mmio` 和 `tb_cpu_mmio` 分别配置 6 根和 15 根信号。
+
+### v1.0 整机配置（27 根）
 
 按接口定义 8.9 列的关键信号：`clk, rst, pc, instr, illegal, pc_next`；
 控制：`reg_write, rd_addr, wb_sel, wb_data, mem_read, mem_write, branch, branch_ne, jump`；
@@ -51,9 +56,7 @@ Set-Location "报告目录\report\仿真结果\waveforms"
 
 ## wdb 里的数据
 
-这 9 个 wdb 是在 add_wave 27 个信号之后跑出来的，波形数据完整。
-
-采集方式见：
+`tb_dmem.wdb` 来自 [tb_dmem.v](../../../sim/tb_dmem.v) 的单模块仿真。其余整机和 MMIO 波形使用下列脚本采集。
 
 - `sim/waves_tb_cpu.tcl` / `sim/waves_tb_cpu_mem_branch.tcl`（v1.0 整机配置；`sim/run_all.ps1` 自动生成）
 - `sim/waves_tb_mmio.tcl`（`tb_mmio`）

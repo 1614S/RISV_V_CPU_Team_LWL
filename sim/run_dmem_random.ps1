@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Compiles only rtl/dmem.v and sim/tb_dmem_random.v, runs the test on
-    Vivado XSim, and writes the XSim log to report/仿真结果/dmem/.
+    Vivado XSim, and writes the XSim log to report/仿真结果/regression/.
 
     Default seed is 20261215 (inside tb_dmem_random.v). The test is
     self-contained and does not modify sim/tb_dmem.v or any other TB.
@@ -67,7 +67,7 @@ if (Test-Path -LiteralPath $build) {
 }
 New-Item -ItemType Directory -Path $build -Force | Out-Null
 
-$logDir = Join-Path $ProjectRoot 'report\仿真结果\dmem'
+$logDir = Join-Path $ProjectRoot 'report\仿真结果\regression'
 if (-not (Test-Path -LiteralPath $logDir)) {
     New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 }
