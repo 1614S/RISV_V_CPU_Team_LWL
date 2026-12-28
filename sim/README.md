@@ -133,7 +133,7 @@ powershell -ExecutionPolicy Bypass -File sim\run_all.ps1
 xsim <snapshot> -tclbatch sim/waves_tb_cpu.tcl -wdb <out.wdb>
 ```
 
-归档的 9 个 wdb + 同名 `.wcfg` 在 `report/仿真结果/waveforms/`，打开方式见那里 README。MMIO 的两个波形用 `sim/waves_tb_mmio.tcl` / `sim/waves_tb_cpu_mmio.tcl` 采集；需要 VCD 时给对应 TB 加 `-d TB_DUMP_VCD` 编译。
+归档的 10 个 wdb + 同名 `.wcfg` 在 `report/仿真结果/waveforms/`，打开方式见那里 README。MMIO 的两个波形用 `sim/waves_tb_mmio.tcl` / `sim/waves_tb_cpu_mmio.tcl` 采集；需要 VCD 时给对应 TB 加 `-d TB_DUMP_VCD` 编译。
 
 ## include 路径
 
