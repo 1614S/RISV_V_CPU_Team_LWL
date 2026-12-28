@@ -1,0 +1,9 @@
+﻿编号,故障,结果,首次不匹配
+M1,读口恒为零,DETECTED,MISMATCH before_edge phase=0 addr=000003fc re=1 we=0 exp=a53c00ff got=00000000
+M2,漏检对齐,DETECTED,MISMATCH before_edge phase=5 addr=00000101 re=1 we=1 exp=00000000 got=0000002a
+M3,漏检越界,DETECTED,MISMATCH before_edge phase=5 addr=00000400 re=1 we=1 exp=00000000 got=55555555
+M4,忽略写使能,DETECTED,MISMATCH after_edge phase=0 addr=000003fc re=1 we=0 exp=a53c00ff got=00000000
+M5,错误的字索引,DETECTED,MISMATCH physical_index phase=0 addr=00000004 re=0 we=1 exp=a53c0001 got=00000000
+M6,下降沿写入,DETECTED,MISMATCH physical_index phase=0 addr=00000000 re=0 we=1 exp=a53c0000 got=00000000
+M7,漏掉初始化,DETECTED,MISMATCH before_edge phase=-1 addr=00000000 re=1 we=0 exp=00000000 got=xxxxxxxx
+M8,忽略读使能,DETECTED,MISMATCH after_edge phase=0 addr=00000000 re=0 we=1 exp=00000000 got=a53c0000

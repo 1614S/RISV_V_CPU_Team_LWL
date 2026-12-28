@@ -1,0 +1,3 @@
+COVERAGE read_words=256/256 write_words=256/256 offsets=1111 enables=1111
+FULL checks=7188 errors=0
+RESULT: PASS
